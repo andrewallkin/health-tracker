@@ -25,10 +25,41 @@ from backend.garmin_client import (
     _normalize_training_status,
     call_with_retry,
     fetch_and_normalize_day,
+    fetch_lactate_threshold,
     garmin_from_tokens,
     map_activity_type,
     map_hrv_status,
+    normalize_lactate_threshold,
 )
+
+
+def test_normalize_lactate_threshold_maps_hr_pace_and_power():
+    raw = {
+        "speed_and_heart_rate": {
+            "speed": 0.3663,
+            "heartRate": 175,
+            "calendarDate": "2026-08-24T17:37:34.267",
+        },
+        "power": {
+            "functionalThresholdPower": 395,
+            "powerToWeight": 5.1,
+            "calendarDate": "2026-08-24T07:14:44.0",
+        },
+    }
+    assert normalize_lactate_threshold(raw) == {
+        "heartRate": 175,
+        "speedMps": 3.663,
+        "paceSecPerKm": 273,
+        "powerWatts": 395,
+        "powerWkg": 5.1,
+        "asOf": "2026-08-24T17:37:34.267",
+    }
+
+
+def test_fetch_lactate_threshold_returns_none_when_call_fails():
+    api = MagicMock()
+    api.get_lactate_threshold.side_effect = RuntimeError("boom")
+    assert fetch_lactate_threshold(api) is None
 
 
 def test_map_hrv_status():

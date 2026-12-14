@@ -570,7 +570,7 @@ def _health_for_dates(db: Session, user_id: str, dates: list[str]) -> tuple[str 
     if not eligible:
         return None, {}
 
-    fetch_day, persist_tokens = build_fetch_day(settings_row)
+    fetch_day, persist_tokens = build_fetch_day(settings_row, "Africa/Johannesburg")
     if len(eligible) == 1:
         day, errors = resolve_day(
             db,
@@ -636,6 +636,11 @@ def _health_block(
             "fitnessAge": day.fitnessAge,
             "respiration": day.respiration,
             "spo2": day.spo2,
+            "lactateThreshold": (
+                day.lactateThreshold.model_dump()
+                if day.lactateThreshold is not None
+                else None
+            ),
         }
     if strength is not None:
         block["strength"] = strength
@@ -890,21 +895,13 @@ def fetch_race_predictions_snapshot(api) -> dict | None:
 
 
 def fetch_lactate_threshold_snapshot(api) -> dict | None:
+    from backend.garmin_client import normalize_lactate_threshold
+
     try:
         raw = api.get_lactate_threshold()
     except Exception:  # noqa: BLE001 — snapshot capture is best-effort per metric
         return None
-    entry = _dict(_dict(raw).get("speed_and_heart_rate"))
-    speed_raw = entry.get("speed")
-    if not speed_raw and not entry.get("heartRate"):
-        return None
-    speed_mps = round(speed_raw * 10, 4) if isinstance(speed_raw, (int, float)) else None
-    return {
-        "speedMps": speed_mps,
-        "paceSecPerKm": round(1000 / speed_mps) if speed_mps else None,
-        "heartRate": round(_number(entry.get("heartRate"))) or None,
-        "asOf": entry.get("calendarDate"),
-    }
+    return normalize_lactate_threshold(raw)
 
 
 def _snapshot_out(row: GarminMetricSnapshotRow) -> dict:

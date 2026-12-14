@@ -377,6 +377,54 @@ def _normalize_spo2(raw: Any) -> dict[str, Any] | None:
     return {"avgSleep": avg_sleep, "avg7d": avg_7d}
 
 
+def normalize_lactate_threshold(raw: Any) -> dict[str, Any] | None:
+    """Map garminconnect lactate threshold payload to API fields."""
+    if not isinstance(raw, dict):
+        return None
+    entry = _dict(raw.get("speed_and_heart_rate"))
+    power = _dict(raw.get("power"))
+    speed_raw = entry.get("speed")
+    heart = entry.get("heartRate")
+    ftp = power.get("functionalThresholdPower")
+    ptw = power.get("powerToWeight")
+    if (
+        speed_raw is None
+        and heart is None
+        and ftp is None
+        and ptw is None
+    ):
+        return None
+    speed_mps = (
+        round(speed_raw * 10, 4) if isinstance(speed_raw, (int, float)) else None
+    )
+    heart_rate = (
+        round(_number(heart)) or None if isinstance(heart, (int, float)) else None
+    )
+    power_watts = (
+        round(_number(ftp)) or None if isinstance(ftp, (int, float)) else None
+    )
+    power_wkg = (
+        round(float(ptw), 2) if isinstance(ptw, (int, float)) else None
+    )
+    return {
+        "heartRate": heart_rate,
+        "speedMps": speed_mps,
+        "paceSecPerKm": round(1000 / speed_mps) if speed_mps else None,
+        "powerWatts": power_watts,
+        "powerWkg": power_wkg,
+        "asOf": entry.get("calendarDate") or power.get("calendarDate"),
+    }
+
+
+def fetch_lactate_threshold(api: Garmin) -> dict[str, Any] | None:
+    """Latest running lactate threshold; None when Garmin has no data or call fails."""
+    try:
+        raw = call_with_retry(api.get_lactate_threshold)
+    except Exception:
+        return None
+    return normalize_lactate_threshold(raw)
+
+
 def fetch_and_normalize_day(api: Garmin, date_str: str) -> dict[str, Any]:
     """Fetch and normalize one Garmin day into a DailyHealth payload."""
     summary = _dict(call_with_retry(api.get_user_summary, date_str))

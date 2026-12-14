@@ -543,7 +543,7 @@ def test_today_remaining_macros_and_disconnected_health(client, auth_headers) ->
 def test_week_averages_skip_empty_and_untracked_days_and_pair_burn(
     client, auth_headers, monkeypatch
 ) -> None:
-    def fake_build_fetch_day(_settings_row):
+    def fake_build_fetch_day(_settings_row, _timezone: str):
         def fetch_day(date_str: str) -> dict:
             raise RuntimeError(f"no cached garmin day for {date_str}")
 
@@ -1520,7 +1520,7 @@ def test_health_range_disconnected(client, disconnected_garmin) -> None:
 def test_health_range_past_days_are_cache_only_without_fetch_or_cache_writes(
     client, seeded_garmin_days, monkeypatch
 ) -> None:
-    def bomb_build_fetch_day(_settings_row):
+    def bomb_build_fetch_day(_settings_row, _timezone: str):
         raise AssertionError("live fetch must not run for past-only spans")
 
     monkeypatch.setattr(
@@ -1618,7 +1618,7 @@ def test_health_range_refreshes_incomplete_past_days_and_leaves_uncached_days(
 ) -> None:
     fetched_dates: list[str] = []
 
-    def fake_build_fetch_day(_settings_row):
+    def fake_build_fetch_day(_settings_row, _timezone: str):
         def fetch_day(date_str: str) -> dict:
             fetched_dates.append(date_str)
             return health_payload(date_str, steps=9000)
@@ -1677,7 +1677,7 @@ def test_today_refreshes_incomplete_historical_garmin_day(
 ) -> None:
     fetched_dates: list[str] = []
 
-    def fake_build_fetch_day(_settings_row):
+    def fake_build_fetch_day(_settings_row, _timezone: str):
         def fetch_day(date_str: str) -> dict:
             fetched_dates.append(date_str)
             return health_payload(date_str, steps=8000)
@@ -1718,12 +1718,56 @@ def test_today_refreshes_incomplete_historical_garmin_day(
     assert resp.json()["health"]["steps"] == 8000
 
 
+def test_external_daily_health_surfaces_lactate_threshold_on_live_fetch(
+    client, auth_headers, monkeypatch,
+) -> None:
+    lactate = {
+        "heartRate": 175,
+        "speedMps": 3.663,
+        "paceSecPerKm": 273,
+        "powerWatts": 395,
+        "powerWkg": 5.1,
+        "asOf": "2026-03-14T11:22:05.123",
+    }
+    today = today_key()
+
+    def fake_build_fetch_day(_settings_row, _timezone: str):
+        def fetch_day(date_str: str) -> dict:
+            payload = health_payload(date_str, steps=8000)
+            if date_str == today:
+                payload["lactateThreshold"] = lactate
+            return payload
+
+        return fetch_day, lambda _db, _row: None
+
+    monkeypatch.setattr(
+        "backend.api.external_service.build_fetch_day", fake_build_fetch_day
+    )
+    set_goal(client, auth_headers)
+    connect_garmin(client, auth_headers)
+    api_key = issue_key(client, auth_headers)
+
+    today_resp = client.get(
+        "/api/external/today",
+        headers=external_headers(api_key),
+    )
+    assert today_resp.status_code == 200
+    assert today_resp.json()["health"]["lactateThreshold"] == lactate
+
+    range_resp = client.get(
+        f"/api/external/health?from={today}&to={today}",
+        headers=external_headers(api_key),
+    )
+    assert range_resp.status_code == 200
+    assert range_resp.json()["days"][0]["lactateThreshold"] == lactate
+
+
 def test_health_range_today_is_live_fetched_and_uncached_past_days_stay_missing(
     client, seeded_garmin_days, monkeypatch
 ) -> None:
     fetched_dates: list[str] = []
 
-    def fake_build_fetch_day(_settings_row):
+    def fake_build_fetch_day(_settings_row, _timezone: str):
         def fetch_day(date_str: str) -> dict:
             fetched_dates.append(date_str)
             return health_payload(date_str, steps=7000)
@@ -1778,8 +1822,13 @@ def test_snapshot_fetch_helpers_normalize(monkeypatch):
         "time5K": 1384, "time10K": 2935,
         "timeHalfMarathon": 6667, "timeMarathon": 14516}
     assert external_service.fetch_lactate_threshold_snapshot(FakeApi()) == {
-        "speedMps": 3.5833, "paceSecPerKm": 279,
-        "heartRate": 179, "asOf": "2026-08-24T17:37:34.267"}
+        "heartRate": 179,
+        "speedMps": 3.5833,
+        "paceSecPerKm": 279,
+        "powerWatts": None,
+        "powerWkg": None,
+        "asOf": "2026-08-24T17:37:34.267",
+    }
 
 def test_snapshot_helpers_partial_failure(monkeypatch):
     class DeadApi:
@@ -1882,8 +1931,13 @@ def test_create_snapshot_duplicate_capture_is_data_safe_and_refreshes(
             "time5K": 1384, "time10K": 2935,
             "timeHalfMarathon": 6667, "timeMarathon": 14516}
         assert result["lactateThreshold"] == {
-            "speedMps": 3.5833, "paceSecPerKm": 279,
-            "heartRate": 179, "asOf": "2026-08-24T17:37:34.267"}
+            "heartRate": 179,
+            "speedMps": 3.5833,
+            "paceSecPerKm": 279,
+            "powerWatts": None,
+            "powerWkg": None,
+            "asOf": "2026-08-24T17:37:34.267",
+        }
         assert result["fetchedAt"] > old_fetched_at  # payload refreshed
         assert (
             db.query(GarminMetricSnapshotRow).filter_by(user_id=user_id).count() == 1

@@ -95,6 +95,7 @@ The `health` block appears under `health` in `/today` and as each day row in `/h
 - `fitnessAge`: `fitnessAge`, `chronologicalAge` (years).
 - `respiration`: `avgSleep` (breaths/min).
 - `spo2`: `avgSleep`, `avg7d` (percent).
+- `lactateThreshold`: latest running lactate threshold from Garmin when that day was fetched (typically present on **today** after a live pull). `heartRate` (bpm), `paceSecPerKm` (seconds per km), `speedMps` (m/s), optional `powerWatts` and `powerWkg`, and `asOf` (opaque Garmin timestamp string). `null` on past cached days that never stored it, or when Garmin reports nothing.
 
 Every field above except `status` and `reason` is `null` when Garmin did not report it.
 

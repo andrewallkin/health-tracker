@@ -21,6 +21,15 @@ export interface HealthActivity {
   distanceKm?: number;
 }
 
+export interface LactateThreshold {
+  heartRate: number | null;
+  speedMps: number | null;
+  paceSecPerKm: number | null;
+  powerWatts: number | null;
+  powerWkg: number | null;
+  asOf: string | null;
+}
+
 export interface DailyHealth {
   date: string;
   steps: number;
@@ -41,6 +50,7 @@ export interface DailyHealth {
   hrv: number | null;
   hrvStatus: HrvStatus;
   hrvWeeklyAvg: number | null;
+  lactateThreshold?: LactateThreshold | null;
   activities: HealthActivity[];
 }
 
