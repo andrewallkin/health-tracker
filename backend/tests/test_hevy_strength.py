@@ -390,6 +390,24 @@ def test_health_block_unavailable_branch_without_strength_omits_key(db_session) 
     assert "strength" not in block
 
 
+def test_health_block_ready_branch_includes_lactate_threshold(db_session) -> None:
+    user = _create_user(db_session)
+    payload = health_payload("2026-11-10", steps=9000)
+    payload["lactateThreshold"] = {
+        "heartRate": 175,
+        "speedMps": 3.663,
+        "paceSecPerKm": 273,
+        "powerWatts": 395,
+        "powerWkg": 5.1,
+        "asOf": "2026-03-14T11:22:05.123",
+    }
+    day = DailyHealth.model_validate(payload)
+
+    block = _health_block(db_session, user.id, "2026-11-10", day, None)
+
+    assert block["lactateThreshold"] == payload["lactateThreshold"]
+
+
 def test_health_block_ready_branch_includes_strength(db_session) -> None:
     user = _create_user(db_session)
     day = DailyHealth.model_validate(health_payload("2026-11-10", steps=9000))

@@ -5,12 +5,13 @@ import {
   hrvStatusAccent,
 } from "../../data/mockHealth";
 import { formatHoursAsHm } from "../../lib/formatDuration";
+import { formatPaceSecPerKm } from "../../lib/formatPace";
 import { bandFromRatio, bandFromSleepScore, BAND_STYLES } from "../../lib/healthColors";
 import { useHealthDay } from "../../hooks/useHealthData";
 import { addDays, formatDayHeader, isToday, toDateKey } from "../../lib/dates";
 import { PAGE_SHELL } from "../../lib/layout";
 import { isFutureDate } from "../../lib/logLabels";
-import type { DailyHealth } from "../../types/health";
+import type { DailyHealth, LactateThreshold } from "../../types/health";
 import { DateNav } from "../layout/DateNav";
 import { HealthActivityList } from "./HealthActivityList";
 import { HealthDetailModal, type HealthDetailRow } from "./HealthDetailModal";
@@ -109,6 +110,10 @@ export function HealthDayView({ selectedDate, onDateChange }: HealthDayViewProps
               onClick={() => setDetail("hrv")}
             />
           </div>
+
+          {day.lactateThreshold ? (
+            <LactateThresholdCard threshold={day.lactateThreshold} />
+          ) : null}
 
           <div className="mb-3 flex items-center justify-between">
             <h2 className="flex items-center gap-1.5 text-sm font-semibold text-zinc-300">
@@ -232,6 +237,52 @@ function detailRows(kind: DetailKind, day: DailyHealth): HealthDetailRow[] {
       accent: "text-sky-400",
     },
   ];
+}
+
+function LactateThresholdCard({ threshold }: { threshold: LactateThreshold }) {
+  const pace =
+    threshold.paceSecPerKm !== null
+      ? formatPaceSecPerKm(threshold.paceSecPerKm)
+      : null;
+  const hr =
+    threshold.heartRate !== null ? `${threshold.heartRate} bpm` : null;
+  if (!pace && !hr) {
+    return null;
+  }
+  const power =
+    threshold.powerWatts !== null && threshold.powerWkg !== null
+      ? `${threshold.powerWatts} W · ${threshold.powerWkg.toFixed(2)} W/kg`
+      : threshold.powerWatts !== null
+        ? `${threshold.powerWatts} W`
+        : null;
+
+  return (
+    <div className="mb-3 rounded-2xl border border-white/10 bg-surface-elevated/70 p-4">
+      <div className="flex items-center gap-2">
+        <span className="text-base">🎯</span>
+        <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+          Running lactate threshold
+        </p>
+      </div>
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        <div>
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-rose-400">
+            Heart rate
+          </p>
+          <p className="mt-1 text-xl font-bold text-white">{hr ?? "—"}</p>
+        </div>
+        <div>
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-sky-400">
+            Pace
+          </p>
+          <p className="mt-1 text-xl font-bold text-white">{pace ?? "—"}</p>
+        </div>
+      </div>
+      {power ? (
+        <p className="mt-2 text-xs text-zinc-500">{power}</p>
+      ) : null}
+    </div>
+  );
 }
 
 function CaloriesCard({

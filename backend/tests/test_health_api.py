@@ -89,7 +89,7 @@ def test_health_day_resolves_requested_date(client, auth_headers, monkeypatch) -
     connect_garmin(client, auth_headers)
     fetched: list[str] = []
 
-    def fake_build_fetch_day(_settings_row):
+    def fake_build_fetch_day(_settings_row, _timezone: str):
         def fetch_day(date_str: str) -> dict:
             fetched.append(date_str)
             return health_payload(date_str)
@@ -118,7 +118,7 @@ def test_health_day_rejects_invalid_date_and_timezone(
     connect_garmin(client, auth_headers)
     monkeypatch.setattr(
         "backend.api.routes.health.build_fetch_day",
-        lambda _row: (
+        lambda _row, _timezone: (
             lambda date_str: health_payload(date_str),
             lambda _db, _row: None,
         ),
@@ -147,7 +147,7 @@ def test_health_day_and_week_reject_non_iso_date_formats(
     connect_garmin(client, auth_headers)
     monkeypatch.setattr(
         "backend.api.routes.health.build_fetch_day",
-        lambda _row: (
+        lambda _row, _timezone: (
             lambda date_str: health_payload(date_str),
             lambda _db, _row: None,
         ),
@@ -177,7 +177,7 @@ def test_health_week_returns_seven_days_and_per_day_errors(
     connect_garmin(client, auth_headers)
     requested: list[str] = []
 
-    def fake_build_fetch_day(_settings_row):
+    def fake_build_fetch_day(_settings_row, _timezone: str):
         def fetch_day(date_str: str) -> dict:
             requested.append(date_str)
             if date_str == "2026-06-03":
@@ -227,7 +227,7 @@ def test_health_month_uses_calendar_days_only(
     requested: list[str] = []
     monkeypatch.setattr(
         "backend.api.routes.health.build_fetch_day",
-        lambda _row: (
+        lambda _row, _timezone: (
             lambda date_str: requested.append(date_str) or health_payload(date_str),
             lambda _db, _row: None,
         ),
@@ -293,7 +293,7 @@ def test_build_fetch_day_refreshes_changed_tokens(
         from backend.api.routes.health import build_fetch_day
 
         persisted_row = db.query(AppSettingsRow).filter_by(id=row.id).one()
-        fetch_day, persist_tokens = build_fetch_day(persisted_row)
+        fetch_day, persist_tokens = build_fetch_day(persisted_row, "UTC")
         result = fetch_day("2026-07-17")
         assert decrypt_api_key(persisted_row.garmin_tokens_encrypted) == FAKE_TOKENS
         persist_tokens(db, persisted_row)
@@ -307,3 +307,48 @@ def test_build_fetch_day_refreshes_changed_tokens(
 
     assert result == health_payload("2026-07-17")
     assert decrypt_api_key(persisted_row.garmin_tokens_encrypted) == '{"access":"new"}'
+
+
+def test_build_fetch_day_attaches_lactate_threshold_for_today_only(
+    client, auth_headers, monkeypatch
+) -> None:
+    row = connect_garmin(client, auth_headers)
+    api = MagicMock()
+    lactate = {
+        "heartRate": 175,
+        "speedMps": 3.663,
+        "paceSecPerKm": 273,
+        "powerWatts": 395,
+        "powerWkg": 5.1,
+        "asOf": "2026-08-24T17:37:34.267",
+    }
+    monkeypatch.setattr(
+        "backend.api.routes.health.garmin_from_tokens",
+        lambda _tokens: api,
+    )
+    monkeypatch.setattr(
+        "backend.api.routes.health.fetch_and_normalize_day",
+        lambda _api, date_str: health_payload(date_str),
+    )
+    monkeypatch.setattr(
+        "backend.api.routes.health.fetch_lactate_threshold",
+        lambda _api: lactate,
+    )
+    api.client.dumps.return_value = FAKE_TOKENS
+
+    gen = client.app.dependency_overrides[get_db]()
+    db = next(gen)
+    try:
+        from backend.api.routes.health import build_fetch_day
+
+        persisted_row = db.query(AppSettingsRow).filter_by(id=row.id).one()
+        fetch_day, _persist = build_fetch_day(persisted_row, "UTC")
+        today = date.today().isoformat()
+        assert fetch_day(today)["lactateThreshold"] == lactate
+        assert "lactateThreshold" not in fetch_day("2020-01-01")
+    finally:
+        db.close()
+        try:
+            next(gen)
+        except StopIteration:
+            pass

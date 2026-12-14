@@ -280,6 +280,15 @@ class HealthActivity(BaseModel):
     distanceKm: float | None = None
 
 
+class LactateThreshold(BaseModel):
+    heartRate: int | None = None
+    speedMps: float | None = None
+    paceSecPerKm: int | None = None
+    powerWatts: int | None = None
+    powerWkg: float | None = None
+    asOf: str | None = None
+
+
 class DailyHealth(BaseModel):
     date: str
     steps: int
@@ -310,6 +319,7 @@ class DailyHealth(BaseModel):
     fitnessAge: dict | None = None
     respiration: dict | None = None
     spo2: dict | None = None
+    lactateThreshold: LactateThreshold | None = None
     activities: list[HealthActivity] = Field(default_factory=list)
 
 
