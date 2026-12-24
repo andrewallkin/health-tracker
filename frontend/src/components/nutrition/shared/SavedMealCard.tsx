@@ -10,23 +10,23 @@ interface SavedMealCardProps {
 
 export function SavedMealCard({ meal, onSelect, onEdit }: SavedMealCardProps) {
   return (
-    <div className="flex w-full items-stretch gap-1 rounded-2xl border border-white/10 bg-white/4 transition hover:border-white/20 hover:bg-white/6">
+    <div className="whoop-card flex w-full items-stretch overflow-hidden transition hover:border-border-strong">
       <button
         type="button"
         onClick={() => onSelect(meal.id)}
-        className="min-w-0 flex-1 text-left active:scale-[0.99]"
+        className="min-w-0 flex-1 text-left transition hover:bg-surface-raised/60 active:scale-[0.99]"
       >
-        <div className="flex gap-3 p-3">
+        <div className="flex gap-3 p-3.5">
           <MealThumbnail name={meal.name} imageUrl={meal.imageUrl} />
           <div className="min-w-0 flex-1 py-0.5">
-            <h3 className="font-medium text-zinc-100">{meal.name}</h3>
+            <h3 className="truncate text-sm font-bold text-white">{meal.name}</h3>
             {meal.kind === "composed" && meal.items.length > 0 && (
-              <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-zinc-500">
+              <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#8e96a3]">
                 {formatMealIngredientList(meal.items)}
               </p>
             )}
             {meal.description && (
-              <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-zinc-500">
+              <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#8e96a3]">
                 {meal.description}
               </p>
             )}
@@ -41,7 +41,7 @@ export function SavedMealCard({ meal, onSelect, onEdit }: SavedMealCardProps) {
               />
             </div>
           </div>
-          <div className="flex shrink-0 items-center self-center text-zinc-600">
+          <div className="flex shrink-0 items-center self-center text-[#58606e]">
             <ChevronIcon />
           </div>
         </div>
@@ -51,7 +51,7 @@ export function SavedMealCard({ meal, onSelect, onEdit }: SavedMealCardProps) {
           type="button"
           onClick={() => onEdit(meal.id)}
           aria-label={`Edit ${meal.name}`}
-          className="flex shrink-0 items-center self-stretch border-l border-white/10 px-3 text-zinc-500 transition hover:bg-white/5 hover:text-zinc-300"
+          className="flex shrink-0 items-center self-stretch border-l border-border px-3.5 text-[#6b7380] transition hover:bg-surface-raised hover:text-white"
         >
           <EditIcon />
         </button>
@@ -69,14 +69,14 @@ function MealThumbnail({ name, imageUrl }: { name: string; imageUrl?: string }) 
     <img
       src={imageUrl}
       alt={name}
-      className="h-20 w-20 shrink-0 rounded-xl object-cover"
+      className="h-20 w-20 shrink-0 rounded-lg border border-border object-cover"
     />
   );
 }
 
 function ChevronIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
       <path d="m9 18 6-6-6-6" />
     </svg>
   );
@@ -84,7 +84,7 @@ function ChevronIcon() {
 
 function EditIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
       <path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
     </svg>
   );

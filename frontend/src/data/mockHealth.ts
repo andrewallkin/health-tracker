@@ -44,11 +44,11 @@ export const HRV_STATUS_EMOJI: Record<HrvStatus, string> = {
 
 /** Tailwind text accent class for HRV status. */
 export function hrvStatusAccent(status: HrvStatus): string {
-  if (status === "balanced") return "text-emerald-400";
-  if (status === "unbalanced") return "text-amber-400";
-  if (status === "low") return "text-orange-400";
-  if (status === "poor") return "text-rose-400";
-  return "text-zinc-400";
+  if (status === "balanced") return "text-whoop-teal";
+  if (status === "unbalanced") return "text-whoop-yellow";
+  if (status === "low") return "text-[#ff8c00]";
+  if (status === "poor") return "text-[#ff4d67]";
+  return "text-[#8e96a3]";
 }
 
 const FIXTURES: Record<string, DailyHealth> = {

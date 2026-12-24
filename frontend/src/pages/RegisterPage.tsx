@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 
+import { WhoopBrandMark } from "../components/shared/Icons";
 import { useAuth } from "../context/useAuth";
 import { getErrorMessage, isValidEmail } from "../lib/errors";
 
@@ -50,24 +51,30 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
-      <div className="w-full max-w-sm">
+    <div className="flex min-h-screen items-center justify-center px-4 py-10">
+      <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 h-16 w-16 shrink-0 overflow-hidden rounded-3xl ring-1 ring-white/10">
-            <img src="/favicon.svg" alt="" className="h-full w-full" width={64} height={64} />
+          <div className="mb-5 flex justify-center">
+            <WhoopBrandMark />
           </div>
-          <h1 className="text-2xl font-bold text-white">Create account</h1>
-          <p className="mt-1 text-sm text-zinc-400">Get started with Health Tracker</p>
+          <h1 className="text-2xl font-extrabold uppercase tracking-[0.12em] text-white">
+            Create Account
+          </h1>
+          <p className="mt-1.5 text-sm text-[#8e96a3]">
+            Set up your personal performance dashboard
+          </p>
         </div>
 
-        <div className="space-y-4 rounded-2xl border border-white/10 bg-surface-elevated p-6 shadow-lg">
+        <div className="whoop-card-hero p-6 sm:p-7">
           <form className="space-y-4" onSubmit={handleSubmit}>
             {error && (
-              <p className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{error}</p>
+              <p className="rounded-lg border border-whoop-red/35 bg-whoop-red/10 px-3.5 py-2.5 text-sm text-[#ff7085]">
+                {error}
+              </p>
             )}
 
             <div>
-              <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-zinc-300">
+              <label htmlFor="email" className="whoop-eyebrow mb-2 block">
                 Email
               </label>
               <input
@@ -77,13 +84,13 @@ export function RegisterPage() {
                 placeholder="you@example.com"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-calorie/50 focus:outline-none focus:ring-2 focus:ring-calorie/20"
+                className="whoop-input"
               />
-              {emailError && <p className="mt-1.5 text-xs text-rose-400">{emailError}</p>}
+              {emailError && <p className="mt-1.5 text-xs text-[#ff4d67]">{emailError}</p>}
             </div>
 
             <div>
-              <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-zinc-300">
+              <label htmlFor="password" className="whoop-eyebrow mb-2 block">
                 Password
               </label>
               <input
@@ -93,15 +100,12 @@ export function RegisterPage() {
                 placeholder="At least 8 characters"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-calorie/50 focus:outline-none focus:ring-2 focus:ring-calorie/20"
+                className="whoop-input"
               />
             </div>
 
             <div>
-              <label
-                htmlFor="confirmPassword"
-                className="mb-1.5 block text-sm font-medium text-zinc-300"
-              >
+              <label htmlFor="confirmPassword" className="whoop-eyebrow mb-2 block">
                 Confirm password
               </label>
               <input
@@ -111,23 +115,26 @@ export function RegisterPage() {
                 placeholder="Repeat your password"
                 value={confirmPassword}
                 onChange={(event) => setConfirmPassword(event.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-calorie/50 focus:outline-none focus:ring-2 focus:ring-calorie/20"
+                className="whoop-input"
               />
-              {passwordError && <p className="mt-1.5 text-xs text-rose-400">{passwordError}</p>}
+              {passwordError && <p className="mt-1.5 text-xs text-[#ff4d67]">{passwordError}</p>}
             </div>
 
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full rounded-xl bg-calorie px-4 py-2.5 text-sm font-semibold text-surface transition hover:bg-amber-400 disabled:opacity-60"
+              className="whoop-btn-primary mt-2 w-full py-3.5"
             >
               {isSubmitting ? "Creating account…" : "Create account"}
             </button>
           </form>
 
-          <p className="text-center text-sm text-zinc-400">
+          <p className="mt-5 text-center text-xs font-medium text-[#8e96a3]">
             Already have an account?{" "}
-            <Link to="/login" className="font-medium text-calorie hover:text-amber-300">
+            <Link
+              to="/login"
+              className="font-bold uppercase tracking-[0.1em] text-whoop-teal transition hover:text-white"
+            >
               Sign in
             </Link>
           </p>

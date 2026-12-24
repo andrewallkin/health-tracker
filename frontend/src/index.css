@@ -1,14 +1,30 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "DM Sans", system-ui, sans-serif;
-  --color-surface: #0f1117;
-  --color-surface-elevated: #181b24;
-  --color-calorie: #f59e0b;
-  --color-protein: #60a5fa;
-  --color-carbs: #4ade80;
-  --color-fat: #fb7185;
-  --color-health: #38bdf8;
+  --font-sans: "Barlow", system-ui, -apple-system, sans-serif;
+  --font-display: "Barlow Condensed", "Barlow", system-ui, sans-serif;
+
+  /* WHOOP Obsidian Surfaces & Hairlines */
+  --color-surface: #07090b;
+  --color-surface-elevated: #111418;
+  --color-surface-raised: #181c22;
+  --color-border: #232830;
+  --color-border-strong: #323944;
+
+  /* WHOOP Telemetry Accents */
+  --color-whoop-teal: #00f19f;
+  --color-whoop-green: #16ec06;
+  --color-whoop-yellow: #ffde00;
+  --color-whoop-red: #ff0026;
+  --color-whoop-blue: #0093e7;
+  --color-whoop-sleep: #7ba1bb;
+
+  /* Domain Semantic Tokens */
+  --color-calorie: #00f19f;
+  --color-protein: #0093e7;
+  --color-carbs: #7ba1bb;
+  --color-fat: #ffde00;
+  --color-health: #0093e7;
 }
 
 html {
@@ -22,13 +38,70 @@ body,
 }
 
 @layer components {
-  /* Fixed AppTopBar: py-3 + segmented nav + border */
+  /* Fixed AppTopBar offset: compact 56px mobile, 64px desktop */
   .main-below-topbar {
-    padding-top: 4.3125rem;
+    padding-top: 3.5rem;
   }
 
+  @media (min-width: 1024px) {
+    .main-below-topbar {
+      padding-top: 4rem;
+    }
+  }
+
+  /* Responsive dashboard container: full mobile width, wide cockpit on desktop */
   .page-shell {
-    @apply mx-auto min-h-full max-w-[480px] px-4 pt-4 pb-28;
+    @apply mx-auto min-h-full w-full max-w-[1360px] px-4 pt-4 pb-28 sm:px-6 lg:px-8 lg:pt-6 lg:pb-12;
+  }
+
+  /* Sub-flow container: readable width on desktop, full width on mobile */
+  .flow-shell {
+    @apply mx-auto min-h-full w-full max-w-[760px] px-4 pt-5 pb-28 sm:px-6 lg:py-8;
+  }
+
+  .flow-shell-wide {
+    @apply mx-auto min-h-full w-full max-w-[1080px] px-4 pt-5 pb-28 sm:px-6 lg:py-8;
+  }
+
+  /* WHOOP Cards & Surfaces */
+  .whoop-card {
+    @apply rounded-xl border border-border bg-surface-elevated;
+  }
+
+  .whoop-card-hero {
+    @apply rounded-xl border border-border bg-gradient-to-b from-[#171d24] to-[#101317];
+  }
+
+  .whoop-tile {
+    @apply rounded-lg border border-white/[0.06] bg-surface-raised;
+  }
+
+  /* WHOOP Typography Utilities */
+  .whoop-eyebrow {
+    @apply text-[11px] font-bold uppercase tracking-[0.14em] text-[#8e96a3];
+  }
+
+  .whoop-metric {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  /* WHOOP Controls */
+  .whoop-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-whoop-teal px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-[#050809] transition hover:bg-[#1fffb3] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  .whoop-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-border-strong bg-surface-raised px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-white transition hover:border-white/30 hover:bg-[#1f252d] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  .whoop-btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-whoop-red/40 bg-whoop-red/10 px-4 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[#ff4d67] transition hover:bg-whoop-red/20 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  .whoop-input {
+    @apply w-full rounded-lg border border-border-strong bg-surface-raised px-3.5 py-2.5 text-base text-white placeholder:text-[#58606e] outline-none transition focus:border-whoop-teal focus:ring-1 focus:ring-whoop-teal/40 sm:text-sm;
   }
 }
 
@@ -47,10 +120,11 @@ body {
   font-family: var(--font-sans);
   background-color: var(--color-surface);
   background-image: radial-gradient(
-    ellipse 80% 50% at 50% -20%,
-    rgb(245 158 11 / 0.08),
+    ellipse 70% 35% at 50% -10%,
+    rgb(0 147 231 / 0.06),
     transparent
   );
-  color: #f4f4f5;
+  color: #f4f6f8;
   -webkit-font-smoothing: antialiased;
+  font-feature-settings: "tnum" 0;
 }

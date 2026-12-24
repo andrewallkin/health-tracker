@@ -31,7 +31,8 @@ export function DescribeFoodPage({
   const [error, setError] = useState<string | null>(null);
 
   const canEstimate =
-    hasApiKey && canEstimateFood(
+    hasApiKey &&
+    canEstimateFood(
       note,
       photos.map((p) => p.path),
     );
@@ -63,15 +64,15 @@ export function DescribeFoodPage({
   return (
     <PageShell
       title="AI estimate"
-      subtitle="AI calorie and macro estimate"
+      subtitle="AI calorie and macro estimation"
       onBack={onBack}
       footer={
-        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 flex justify-center bg-gradient-to-t from-surface via-surface/90 to-transparent px-4 pb-6 pt-10">
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 flex justify-center bg-gradient-to-t from-surface via-surface/95 to-transparent px-4 pb-6 pt-10">
           <button
             type="button"
             disabled={!canEstimate || isEstimating}
             onClick={handleEstimate}
-            className="pointer-events-auto w-full max-w-[448px] rounded-full bg-amber-500 py-3.5 text-sm font-semibold text-zinc-900 shadow-lg shadow-black/30 transition hover:bg-amber-400 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+            className="whoop-btn-primary pointer-events-auto w-full max-w-[712px] py-3.5 shadow-xl shadow-black/70"
           >
             {isEstimating ? "Estimating…" : "Estimate"}
           </button>
@@ -80,12 +81,12 @@ export function DescribeFoodPage({
     >
       <div className="space-y-5 pb-28">
         {!hasApiKey && (
-          <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-3 text-sm text-amber-200">
+          <div className="rounded-xl border border-whoop-yellow/35 bg-whoop-yellow/10 px-4 py-3 text-sm text-whoop-yellow">
             <p>Add an OpenRouter API key in Settings to use AI estimates.</p>
             <button
               type="button"
               onClick={onOpenSettings}
-              className="mt-2 font-medium text-amber-400 underline underline-offset-2 transition hover:text-amber-300"
+              className="mt-2 text-xs font-bold uppercase tracking-[0.12em] underline underline-offset-4 transition hover:text-white"
             >
               Open Settings
             </button>
@@ -93,7 +94,7 @@ export function DescribeFoodPage({
         )}
 
         {error && (
-          <p className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-300">
+          <p className="rounded-lg border border-whoop-red/35 bg-whoop-red/10 px-4 py-3 text-sm text-[#ff7085]">
             {error}
             {error.includes("Settings") && (
               <>
@@ -101,7 +102,7 @@ export function DescribeFoodPage({
                 <button
                   type="button"
                   onClick={onOpenSettings}
-                  className="font-medium underline underline-offset-2"
+                  className="font-bold underline underline-offset-2"
                 >
                   Open Settings
                 </button>
@@ -110,20 +111,24 @@ export function DescribeFoodPage({
           </p>
         )}
 
-        <EstimatePhotoPicker photos={photos} onChange={setPhotos} />
+        <div className="whoop-card p-5">
+          <EstimatePhotoPicker photos={photos} onChange={setPhotos} />
+        </div>
 
-        <label className="block">
-          <span className="mb-1.5 block text-xs font-medium text-zinc-500">
-            Description (optional if you added a photo)
-          </span>
-          <textarea
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            rows={4}
-            placeholder="Large salad with chicken, vinaigrette on the side"
-            className="w-full resize-none rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-zinc-100 outline-none focus:border-white/20 focus:bg-white/8"
-          />
-        </label>
+        <div className="whoop-card p-5">
+          <label className="block">
+            <span className="whoop-eyebrow mb-2 block">
+              Description (optional if you added a photo)
+            </span>
+            <textarea
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              rows={4}
+              placeholder="Large salad with chicken, vinaigrette on the side"
+              className="whoop-input resize-none"
+            />
+          </label>
+        </div>
       </div>
     </PageShell>
   );

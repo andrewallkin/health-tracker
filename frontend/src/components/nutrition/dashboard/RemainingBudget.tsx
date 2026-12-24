@@ -10,41 +10,46 @@ const items = [
     label: "Calories",
     shortLabel: "KCAL",
     unit: "",
-    colorClass: "text-calorie",
-    bgClass: "bg-calorie/10 border-calorie/20",
+    accentClass: "text-whoop-teal",
+    dotClass: "bg-whoop-teal",
   },
   {
     key: "protein" as const,
     label: "Protein",
-    shortLabel: "P",
+    shortLabel: "PROTEIN",
     unit: "g",
-    colorClass: "text-protein",
-    bgClass: "bg-protein/10 border-protein/20",
+    accentClass: "text-protein",
+    dotClass: "bg-protein",
   },
   {
     key: "carbs" as const,
     label: "Carbs",
-    shortLabel: "C",
+    shortLabel: "CARBS",
     unit: "g",
-    colorClass: "text-carbs",
-    bgClass: "bg-carbs/10 border-carbs/20",
+    accentClass: "text-carbs",
+    dotClass: "bg-carbs",
   },
   {
     key: "fat" as const,
     label: "Fat",
-    shortLabel: "F",
+    shortLabel: "FAT",
     unit: "g",
-    colorClass: "text-fat",
-    bgClass: "bg-fat/10 border-fat/20",
+    accentClass: "text-fat",
+    dotClass: "bg-fat",
   },
 ];
 
 export function RemainingBudget({ remaining }: RemainingBudgetProps) {
   return (
-    <section aria-label="Remaining budget">
-      <h2 className="mb-3 text-sm font-medium text-zinc-400">Remaining</h2>
-      <div className="grid grid-cols-4 gap-2">
-        {items.map(({ key, label, shortLabel, unit, colorClass, bgClass }) => {
+    <section aria-label="Remaining budget" className="whoop-card p-4 sm:p-5">
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="whoop-eyebrow">Remaining Budget</h2>
+        <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#58606e]">
+          Daily target
+        </span>
+      </div>
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        {items.map(({ key, label, shortLabel, unit, accentClass, dotClass }) => {
           const value = remaining[key];
           const isOver = value < 0;
           const display = Math.abs(value);
@@ -52,32 +57,43 @@ export function RemainingBudget({ remaining }: RemainingBudgetProps) {
           return (
             <div
               key={key}
-              className={`flex flex-col items-center rounded-xl border px-2 py-3 ${
-                isOver ? "border-rose-500/25 bg-rose-500/8" : bgClass
+              className={`rounded-lg border px-3 py-3 transition ${
+                isOver
+                  ? "border-whoop-red/35 bg-whoop-red/[0.08]"
+                  : "border-white/[0.06] bg-surface-raised"
               }`}
             >
-              <span
-                className={`mb-2 text-xs font-bold uppercase tracking-widest ${
-                  isOver ? "text-rose-400/90" : colorClass
-                }`}
-              >
-                {shortLabel}
-              </span>
-              <span
-                className={`text-lg font-bold tabular-nums leading-none ${
-                  isOver ? "text-rose-400" : "text-white"
-                }`}
-              >
-                {display}
-                {unit && (
-                  <span className="ml-0.5 text-xs font-semibold text-zinc-400">{unit}</span>
-                )}
-              </span>
-              {isOver && (
-                <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-wide text-rose-400">
-                  over
+              <div className="flex items-center gap-1.5">
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${isOver ? "bg-whoop-red" : dotClass}`}
+                />
+                <span
+                  className={`text-[10px] font-bold uppercase tracking-[0.14em] ${
+                    isOver ? "text-[#ff4d67]" : accentClass
+                  }`}
+                >
+                  {shortLabel}
                 </span>
-              )}
+              </div>
+              <div className="mt-2 flex items-baseline gap-1">
+                <span
+                  className={`whoop-metric text-2xl font-bold leading-none ${
+                    isOver ? "text-[#ff4d67]" : "text-white"
+                  }`}
+                >
+                  {display.toLocaleString()}
+                </span>
+                {unit && (
+                  <span className="text-xs font-semibold text-[#8e96a3]">{unit}</span>
+                )}
+              </div>
+              <span
+                className={`mt-1 block text-[10px] font-bold uppercase tracking-[0.12em] ${
+                  isOver ? "text-[#ff4d67]" : "text-[#58606e]"
+                }`}
+              >
+                {isOver ? "Over" : "Left"}
+              </span>
               <span className="sr-only">
                 {label}: {display}
                 {unit} {isOver ? "over" : "remaining"}

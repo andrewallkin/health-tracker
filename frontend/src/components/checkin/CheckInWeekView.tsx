@@ -6,7 +6,13 @@ import {
   sevenDayWeightAverageAsOf,
   toWeightChartDays,
 } from "../../lib/checkIn";
-import { addWeeks, formatWeekRange, getWeekRange, toDateKey, trailingSevenDayDates } from "../../lib/dates";
+import {
+  addWeeks,
+  formatWeekRange,
+  getWeekRange,
+  toDateKey,
+  trailingSevenDayDates,
+} from "../../lib/dates";
 import { PAGE_SHELL } from "../../lib/layout";
 import type { CheckIn } from "../../types/health";
 import { DateNav } from "../layout/DateNav";
@@ -61,26 +67,22 @@ export function CheckInWeekView({
     <div className={PAGE_SHELL}>
       <DateNav
         label={formatWeekRange(start, end)}
-        sublabel="Weekly check-ins"
+        sublabel="Weekly body weight"
         onPrev={() => onAnchorChange(addWeeks(anchorDate, -1))}
         onNext={() => onAnchorChange(addWeeks(anchorDate, 1))}
       />
 
-      <div className="mb-5 grid grid-cols-3 gap-3 rounded-2xl border border-white/10 bg-surface-elevated/80 p-4">
-        <Stat label="Days logged" value={checkInDays} accent="text-teal-400" />
+      <div className="mb-5 grid grid-cols-3 gap-3 whoop-card p-4 sm:p-5">
+        <Stat label="Days logged" value={checkInDays} accent="text-whoop-teal" />
+        <Stat label="Weights logged" value={loggedWeights.length} accent="text-whoop-blue" />
         <Stat
-          label="Weights logged"
-          value={loggedWeights.length}
-          accent="text-sky-400"
-        />
-        <Stat
-          label="7-day avg"
+          label="7-Day Avg"
           value={sundayAvg ? `${formatSevenDayAvgKg(sundayAvg.averageKg)} kg` : "—"}
-          accent="text-amber-400"
+          accent="text-white"
         />
       </div>
 
-      <div className="space-y-4">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <WeightChartCard
           title="This week"
           days={weightDays}
@@ -115,14 +117,14 @@ function WeightChartCard({
 }) {
   if (!hasWeights) {
     return (
-      <div className="rounded-2xl border border-dashed border-white/10 px-4 py-16 text-center">
-        <p className="text-sm text-zinc-500">{emptyLabel}</p>
+      <div className="whoop-card border-dashed px-6 py-16 text-center">
+        <p className="whoop-eyebrow">{emptyLabel}</p>
       </div>
     );
   }
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-surface-elevated/80 p-4">
+    <div className="whoop-card p-5">
       <CheckInWeightChart days={days} title={title} onSelectDate={onSelectDate} />
     </div>
   );
@@ -138,9 +140,11 @@ function Stat({
   accent: string;
 }) {
   return (
-    <div>
-      <p className={`text-[10px] font-bold uppercase tracking-wider ${accent}`}>{label}</p>
-      <p className="mt-1 text-lg font-bold whitespace-nowrap tabular-nums text-white">{value}</p>
+    <div className="whoop-tile px-3.5 py-3">
+      <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-[#8e96a3]">{label}</p>
+      <p className={`whoop-metric mt-2 text-2xl font-bold leading-none whitespace-nowrap ${accent}`}>
+        {value}
+      </p>
     </div>
   );
 }

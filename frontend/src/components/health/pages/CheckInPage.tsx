@@ -53,15 +53,15 @@ export function CheckInPage({
   return (
     <PageShell
       title={initialCheckIn ? "Edit check-in" : "Add check-in"}
-      subtitle="Weight and/or progress photos"
+      subtitle={`Weight and/or progress photos · ${checkInDate}`}
       onBack={onBack}
       footer={
-        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 flex justify-center bg-gradient-to-t from-surface via-surface/90 to-transparent px-4 pb-6 pt-10">
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 flex justify-center bg-gradient-to-t from-surface via-surface/95 to-transparent px-4 pb-6 pt-10">
           <button
             type="button"
             disabled={!isValid || isSaving}
             onClick={handleConfirm}
-            className="pointer-events-auto w-full max-w-[448px] rounded-full bg-amber-500 py-3.5 text-sm font-semibold text-zinc-900 shadow-lg shadow-black/30 transition hover:bg-amber-400 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+            className="whoop-btn-primary pointer-events-auto w-full max-w-[712px] py-3.5 shadow-xl shadow-black/70"
           >
             {isSaving ? "Saving…" : initialCheckIn ? "Save changes" : "Save check-in"}
           </button>
@@ -70,23 +70,27 @@ export function CheckInPage({
     >
       <div className="space-y-5 pb-28">
         {error && (
-          <p className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-300">
+          <p className="rounded-lg border border-whoop-red/35 bg-whoop-red/10 px-4 py-3 text-sm text-[#ff7085]">
             {error}
           </p>
         )}
 
-        <Field label={`Weight (kg, optional · ${MIN_WEIGHT_KG}–${MAX_WEIGHT_KG})`}>
-          <DecimalInput
-            value={weight}
-            onChange={setWeight}
-            placeholder="e.g. 82.5"
-            className={inputClass}
-          />
-        </Field>
+        <div className="whoop-card p-5">
+          <Field label={`Weight (kg, optional · ${MIN_WEIGHT_KG}–${MAX_WEIGHT_KG})`}>
+            <DecimalInput
+              value={weight}
+              onChange={setWeight}
+              placeholder="e.g. 82.5"
+              className="whoop-input"
+            />
+          </Field>
+        </div>
 
-        <CheckInPhotoPicker photos={photos} onChange={setPhotos} />
+        <div className="whoop-card p-5">
+          <CheckInPhotoPicker photos={photos} onChange={setPhotos} />
+        </div>
 
-        <p className="text-xs text-zinc-500">
+        <p className="text-xs font-medium text-[#6b7380]">
           Add at least a weight or one photo for {checkInDate}.
         </p>
       </div>
@@ -94,13 +98,10 @@ export function CheckInPage({
   );
 }
 
-const inputClass =
-  "w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-600 outline-none focus:border-white/20 focus:bg-white/8";
-
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-xs font-medium text-zinc-500">{label}</span>
+      <span className="whoop-eyebrow mb-2 block">{label}</span>
       {children}
     </label>
   );

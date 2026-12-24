@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ChevronLeftIcon, ChevronRightIcon } from "../shared/Icons";
 
 interface DateNavProps {
   label: string;
@@ -22,36 +23,39 @@ export function DateNav({
   trailing,
 }: DateNavProps) {
   return (
-    <header className="mb-6">
-      <div className="flex items-center justify-between gap-2">
+    <header className="mb-5 lg:mb-6">
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-elevated px-3 py-2.5 sm:px-4">
         <NavButton onClick={onPrev} ariaLabel="Previous">
-          <ChevronLeft />
+          <ChevronLeftIcon size={18} />
         </NavButton>
 
-        <div className="min-w-0 flex-1 text-center">
-          <h1 className="truncate text-lg font-bold tracking-tight text-white">{label}</h1>
-          {sublabel && <p className="mt-0.5 truncate text-xs text-zinc-500">{sublabel}</p>}
+        <div className="flex min-w-0 flex-1 flex-col items-center justify-center text-center sm:flex-row sm:gap-3">
+          <h1 className="truncate text-sm font-extrabold uppercase tracking-[0.12em] text-white sm:text-base">
+            {label}
+          </h1>
+          {sublabel && (
+            <p className="truncate text-[11px] font-semibold uppercase tracking-[0.1em] text-[#8e96a3]">
+              {sublabel}
+            </p>
+          )}
+          {showToday && onJumpToday && (
+            <button
+              type="button"
+              onClick={onJumpToday}
+              className="mt-1.5 rounded-md border border-whoop-teal/40 bg-whoop-teal/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-whoop-teal transition hover:bg-whoop-teal/20 sm:mt-0"
+            >
+              Today
+            </button>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
           {trailing}
           <NavButton onClick={onNext} ariaLabel="Next" disabled={disableNext}>
-            <ChevronRight />
+            <ChevronRightIcon size={18} />
           </NavButton>
         </div>
       </div>
-
-      {showToday && onJumpToday && (
-        <div className="mt-3 flex justify-center">
-          <button
-            type="button"
-            onClick={onJumpToday}
-            className="rounded-full border border-amber-500/30 bg-amber-500/10 px-4 py-1.5 text-xs font-semibold text-amber-400 transition hover:bg-amber-500/20"
-          >
-            Jump to today
-          </button>
-        </div>
-      )}
     </header>
   );
 }
@@ -73,25 +77,9 @@ function NavButton({
       onClick={onClick}
       disabled={disabled}
       aria-label={ariaLabel}
-      className="shrink-0 rounded-xl border border-white/10 bg-white/5 p-2.5 text-zinc-400 transition hover:bg-white/10 hover:text-zinc-200 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-white/5 disabled:hover:text-zinc-400"
+      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-raised text-[#a0a8b4] transition hover:border-border-strong hover:text-white disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-border disabled:hover:text-[#a0a8b4]"
     >
       {children}
     </button>
-  );
-}
-
-function ChevronLeft() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M15 18l-6-6 6-6" />
-    </svg>
-  );
-}
-
-function ChevronRight() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M9 18l6-6-6-6" />
-    </svg>
   );
 }

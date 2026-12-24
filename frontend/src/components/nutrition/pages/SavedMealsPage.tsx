@@ -59,59 +59,67 @@ export function SavedMealsPage({
   const isMealsTab = tab === "meals";
 
   return (
-    <PageShell title="Library" subtitle="Meals and reusable foods" onBack={onBack}>
-      <div className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-white/4 p-1">
-        <TabButton active={!isMealsTab} label="Foods" onClick={() => setTab("foods")} />
-        <TabButton active={isMealsTab} label="Meals" onClick={() => setTab("meals")} />
-      </div>
-
-      <div className="mb-4 flex gap-2">
-        <div className="relative min-w-0 flex-1">
-          <SearchIcon />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search your library…"
-            className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 pr-3 pl-9 text-base text-zinc-100 placeholder:text-zinc-600 outline-none focus:border-white/20 focus:bg-white/8"
-          />
+    <PageShell title="Library" subtitle="Saved meals and reusable foods" onBack={onBack} wide>
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-surface-elevated p-1 sm:w-64 sm:shrink-0">
+          <TabButton active={!isMealsTab} label="Foods" onClick={() => setTab("foods")} />
+          <TabButton active={isMealsTab} label="Meals" onClick={() => setTab("meals")} />
         </div>
-        <button
-          type="button"
-          onClick={isMealsTab ? onCreateNewMeal : onCreateNewFood}
-          className="shrink-0 rounded-xl border border-amber-500/30 bg-amber-500/15 px-3 py-2.5 text-sm font-medium text-amber-400 transition hover:bg-amber-500/25"
-        >
-          + New
-        </button>
+
+        <div className="flex flex-1 gap-2.5">
+          <div className="relative min-w-0 flex-1">
+            <SearchIcon />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search your library…"
+              className="whoop-input pl-9"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={isMealsTab ? onCreateNewMeal : onCreateNewFood}
+            className="whoop-btn-primary shrink-0 px-4 py-2.5"
+          >
+            + New
+          </button>
+        </div>
       </div>
 
-      <div className="space-y-2">
-        {isMealsTab ? (
-          filteredMeals.length === 0 ? (
-            <p className="py-8 text-center text-sm text-zinc-500">No meals match your search.</p>
-          ) : (
-            filteredMeals.map((meal) => (
+      {isMealsTab ? (
+        filteredMeals.length === 0 ? (
+          <div className="whoop-card border-dashed px-6 py-14 text-center">
+            <p className="whoop-eyebrow">No meals match your search</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {filteredMeals.map((meal) => (
               <SavedMealCard
                 key={meal.id}
                 meal={meal}
                 onSelect={onSelectMeal}
                 onEdit={onEditMeal}
               />
-            ))
-          )
-        ) : filteredFoods.length === 0 ? (
-          <p className="py-8 text-center text-sm text-zinc-500">No foods match your search.</p>
-        ) : (
-          filteredFoods.map((food) => (
+            ))}
+          </div>
+        )
+      ) : filteredFoods.length === 0 ? (
+        <div className="whoop-card border-dashed px-6 py-14 text-center">
+          <p className="whoop-eyebrow">No foods match your search</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          {filteredFoods.map((food) => (
             <SavedFoodCard
               key={food.id}
               food={food}
               onSelect={onSelectFood}
               onEdit={onEditFood}
             />
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      )}
     </PageShell>
   );
 }
@@ -129,10 +137,10 @@ function TabButton({
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-lg py-2 text-sm font-medium transition ${
+      className={`rounded-md py-2 text-xs font-bold uppercase tracking-[0.12em] transition ${
         active
-          ? "bg-amber-500/20 text-amber-400"
-          : "text-zinc-400 hover:text-zinc-200"
+          ? "bg-whoop-teal text-[#050809]"
+          : "text-[#8e96a3] hover:text-white"
       }`}
     >
       {label}
@@ -143,9 +151,9 @@ function TabButton({
 function SearchIcon() {
   return (
     <svg
-      className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-zinc-500"
-      width="16"
-      height="16"
+      className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#6b7380]"
+      width="15"
+      height="15"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"

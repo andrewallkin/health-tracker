@@ -1,9 +1,9 @@
 import { useMemo, useState, type ReactNode } from "react";
 import {
   componentsToMealItems,
+  sumFoodComponents,
   type FoodComponentSelection,
 } from "../../../lib/composeFoods";
-import { sumFoodComponents } from "../../../lib/composeFoods";
 import { parseNonNegative, parsePositive } from "../../../lib/numericInput";
 import type { NewSavedMealPayload } from "../../../lib/savedMeal";
 import type { SavedFood, SavedMeal } from "../../../types/nutrition";
@@ -37,8 +37,7 @@ export function NewMealPage({
 }: NewMealPageProps) {
   const confirm = useConfirm();
   const isEditing = Boolean(initialMeal);
-  const initialMode: MealMode =
-    initialMeal?.kind === "composed" ? "composed" : "manual";
+  const initialMode: MealMode = initialMeal?.kind === "composed" ? "composed" : "manual";
 
   const [mode, setMode] = useState<MealMode>(initialMode);
   const [name, setName] = useState(initialMeal?.name ?? "");
@@ -121,8 +120,7 @@ export function NewMealPage({
     void (async () => {
       const ok = await confirm({
         title: "Delete saved meal?",
-        message:
-          "Past log entries will stay but will no longer link to this meal.",
+        message: "Past log entries will stay but will no longer link to this meal.",
         confirmLabel: "Delete",
         destructive: true,
       });
@@ -136,12 +134,12 @@ export function NewMealPage({
       subtitle="Save to your library for quick logging"
       onBack={onBack}
       footer={
-        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 flex justify-center bg-gradient-to-t from-surface via-surface/90 to-transparent px-4 pb-6 pt-10">
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 flex justify-center bg-gradient-to-t from-surface via-surface/95 to-transparent px-4 pb-6 pt-10">
           <button
             type="button"
             disabled={!isValid || isSaving || isDeleting}
             onClick={handleSave}
-            className="pointer-events-auto w-full max-w-[448px] rounded-full bg-amber-500 py-3.5 text-sm font-semibold text-zinc-900 shadow-lg shadow-black/30 transition hover:bg-amber-400 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+            className="whoop-btn-primary pointer-events-auto w-full max-w-[712px] py-3.5 shadow-xl shadow-black/70"
           >
             {isSaving ? "Saving…" : isEditing ? "Save changes" : "Save meal"}
           </button>
@@ -150,61 +148,67 @@ export function NewMealPage({
     >
       <div className="space-y-5 pb-28">
         {error && (
-          <p className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-300">
+          <p className="rounded-lg border border-whoop-red/35 bg-whoop-red/10 px-4 py-3 text-sm text-[#ff7085]">
             {error}
           </p>
         )}
 
-        {!isEditing && (
-          <ModeToggle mode={mode} onChange={setMode} />
-        )}
+        {!isEditing && <ModeToggle mode={mode} onChange={setMode} />}
 
         {isEditing && initialMeal?.kind === "composed" && (
-          <p className="text-xs text-zinc-500">Composed meal — edit foods below.</p>
+          <p className="whoop-eyebrow text-whoop-teal">Composed meal — edit foods below</p>
         )}
 
-        <Field label="Name">
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Chicken, rice, and vegetables"
-            className={inputClass}
-          />
-        </Field>
+        <div className="whoop-card space-y-4 p-5">
+          <Field label="Name">
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Chicken, rice, and vegetables"
+              className="whoop-input"
+            />
+          </Field>
 
-        <MealPhotoPicker imageUrl={imageUrl} onChange={setImageUrl} />
+          <Field label="Description (optional)">
+            <textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder={
+                mode === "manual"
+                  ? "One serving · grilled chicken, ½ cup rice…"
+                  : "Weekday lunch prep, serves 1…"
+              }
+              rows={2}
+              className="whoop-input resize-none"
+            />
+          </Field>
+        </div>
+
+        <div className="whoop-card p-5">
+          <MealPhotoPicker imageUrl={imageUrl} onChange={setImageUrl} />
+        </div>
 
         {mode === "manual" && (
           <>
-            <Field label="Description (optional)">
-              <textarea
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="One serving · grilled chicken, ½ cup rice…"
-                rows={3}
-                className={`${inputClass} resize-none`}
-              />
-            </Field>
-
-            <section>
-              <h2 className="mb-3 text-sm font-medium text-zinc-400">Nutrition per serving</h2>
-              <div className="grid grid-cols-2 gap-3">
+            <section className="whoop-card p-5">
+              <h2 className="whoop-eyebrow mb-3">Nutrition per serving</h2>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 <EnergyInputFields
                   kilojoules={kilojoules}
                   calories={calories}
                   onKilojoulesChange={onKilojoulesChange}
                   onCaloriesChange={onCaloriesChange}
-                  inputClass={inputClass}
+                  inputClass="whoop-input"
                 />
                 <Field label="Protein (g)">
-                  <DecimalInput value={protein} onChange={setProtein} placeholder="0" className={inputClass} />
+                  <DecimalInput value={protein} onChange={setProtein} placeholder="0" className="whoop-input" />
                 </Field>
                 <Field label="Carbs (g)">
-                  <DecimalInput value={carbs} onChange={setCarbs} placeholder="0" className={inputClass} />
+                  <DecimalInput value={carbs} onChange={setCarbs} placeholder="0" className="whoop-input" />
                 </Field>
                 <Field label="Fat (g)">
-                  <DecimalInput value={fat} onChange={setFat} placeholder="0" className={inputClass} />
+                  <DecimalInput value={fat} onChange={setFat} placeholder="0" className="whoop-input" />
                 </Field>
               </div>
             </section>
@@ -224,22 +228,14 @@ export function NewMealPage({
 
         {mode === "composed" && (
           <>
-            <Field label="Description (optional)">
-              <textarea
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Weekday lunch prep, serves 1…"
-                rows={2}
-                className={`${inputClass} resize-none`}
+            <div className="whoop-card p-5">
+              <FoodComposer
+                savedFoods={savedFoods}
+                components={components}
+                onChange={setComponents}
+                onManageFoods={onManageFoods}
               />
-            </Field>
-
-            <FoodComposer
-              savedFoods={savedFoods}
-              components={components}
-              onChange={setComponents}
-              onManageFoods={onManageFoods}
-            />
+            </div>
 
             {isComposedValid && <PreviewSection macros={composedTotals} />}
           </>
@@ -251,7 +247,7 @@ export function NewMealPage({
               type="button"
               disabled={isDeleting}
               onClick={requestDelete}
-              className="rounded-xl border border-rose-500/20 bg-rose-500/5 px-4 py-2 text-sm font-medium text-rose-400 transition hover:bg-rose-500/10 hover:text-rose-300 disabled:opacity-50"
+              className="whoop-btn-danger px-5 py-2.5"
             >
               {isDeleting ? "Deleting…" : "Delete saved meal"}
             </button>
@@ -270,14 +266,14 @@ function ModeToggle({
   onChange: (mode: MealMode) => void;
 }) {
   return (
-    <div className="grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-white/4 p-1">
+    <div className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-surface-elevated p-1">
       <button
         type="button"
         onClick={() => onChange("manual")}
-        className={`rounded-lg py-2 text-sm font-medium transition ${
+        className={`rounded-md py-2 text-xs font-bold uppercase tracking-[0.12em] transition ${
           mode === "manual"
-            ? "bg-amber-500/20 text-amber-400"
-            : "text-zinc-400 hover:text-zinc-200"
+            ? "bg-whoop-teal text-[#050809]"
+            : "text-[#8e96a3] hover:text-white"
         }`}
       >
         Manual
@@ -285,10 +281,10 @@ function ModeToggle({
       <button
         type="button"
         onClick={() => onChange("composed")}
-        className={`rounded-lg py-2 text-sm font-medium transition ${
+        className={`rounded-md py-2 text-xs font-bold uppercase tracking-[0.12em] transition ${
           mode === "composed"
-            ? "bg-amber-500/20 text-amber-400"
-            : "text-zinc-400 hover:text-zinc-200"
+            ? "bg-whoop-teal text-[#050809]"
+            : "text-[#8e96a3] hover:text-white"
         }`}
       >
         From foods
@@ -303,20 +299,17 @@ function PreviewSection({
   macros: { calories: number; protein: number; carbs: number; fat: number };
 }) {
   return (
-    <section className="rounded-2xl border border-white/10 bg-white/4 p-4">
-      <h2 className="mb-3 text-sm font-medium text-zinc-400">Preview</h2>
+    <section className="whoop-card p-5">
+      <h2 className="whoop-eyebrow mb-3">Preview</h2>
       <MacroChips macros={macros} size="md" />
     </section>
   );
 }
 
-const inputClass =
-  "w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-base text-zinc-100 placeholder:text-zinc-600 outline-none focus:border-white/20 focus:bg-white/8";
-
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-xs font-medium text-zinc-500">{label}</span>
+      <span className="whoop-eyebrow mb-2 block">{label}</span>
       {children}
     </label>
   );

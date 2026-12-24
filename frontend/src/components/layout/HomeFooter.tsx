@@ -1,39 +1,50 @@
-import type { DashboardTab } from "../../types/nutrition";
+import type { AppSection } from "../../types/health";
+import { ActivityPulseIcon, ScaleIcon, UtensilsIcon } from "../shared/Icons";
 
 interface HomeFooterProps {
-  active: DashboardTab;
-  onChange: (tab: DashboardTab) => void;
+  active: AppSection;
+  onChange: (section: AppSection) => void;
 }
 
-const TABS: { id: DashboardTab; label: string }[] = [
-  { id: "day", label: "Day" },
-  { id: "week", label: "Week" },
-  { id: "month", label: "Month" },
+const SECTIONS: {
+  id: AppSection;
+  label: string;
+  Icon: typeof UtensilsIcon;
+}[] = [
+  { id: "food", label: "Food", Icon: UtensilsIcon },
+  { id: "activity", label: "Activity", Icon: ActivityPulseIcon },
+  { id: "check-in", label: "Check-in", Icon: ScaleIcon },
 ];
 
 export function HomeFooter({ active, onChange }: HomeFooterProps) {
   return (
-    <footer className="pointer-events-none fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-surface from-50% via-surface/95 to-transparent pt-6">
-      <div className="pointer-events-auto mx-auto max-w-[480px] px-4 pb-6">
-        <nav aria-label="Dashboard views">
-          <div className="flex w-full rounded-full border border-white/10 bg-surface-elevated/95 p-1 shadow-lg shadow-black/40 backdrop-blur-md">
-            {TABS.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => onChange(tab.id)}
-                className={`flex-1 rounded-full py-2.5 text-sm font-semibold transition ${
-                  active === tab.id
-                    ? "bg-amber-500 text-zinc-900"
-                    : "text-zinc-400 hover:text-zinc-200"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-        </nav>
-      </div>
+    <footer className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-[#0b0d10]/95 backdrop-blur-md lg:hidden">
+      <nav
+        aria-label="App sections"
+        className="mx-auto grid max-w-[640px] grid-cols-3 pb-[env(safe-area-inset-bottom)]"
+      >
+        {SECTIONS.map(({ id, label, Icon }) => {
+          const isActive = active === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => onChange(id)}
+              className={`relative flex flex-col items-center justify-center gap-1 py-3 transition ${
+                isActive ? "text-whoop-teal" : "text-[#6b7380] hover:text-[#b4bcc8]"
+              }`}
+            >
+              {isActive && (
+                <span className="absolute inset-x-6 top-0 h-[2px] rounded-full bg-whoop-teal shadow-[0_0_8px_#00f19f]" />
+              )}
+              <Icon size={20} />
+              <span className="text-[10px] font-bold uppercase tracking-[0.14em]">
+                {label}
+              </span>
+            </button>
+          );
+        })}
+      </nav>
     </footer>
   );
 }

@@ -85,15 +85,15 @@ export function EstimateReviewPage({
   return (
     <PageShell
       title="Review estimate"
-      subtitle="Edit before logging or saving"
+      subtitle="Verify values before logging or saving"
       onBack={onBack}
       footer={
-        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 flex justify-center bg-gradient-to-t from-surface via-surface/90 to-transparent px-4 pb-6 pt-10">
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 flex justify-center bg-gradient-to-t from-surface via-surface/95 to-transparent px-4 pb-6 pt-10">
           <button
             type="button"
             disabled={!canConfirm || isSaving}
             onClick={handleConfirm}
-            className="pointer-events-auto w-full max-w-[448px] rounded-full bg-amber-500 py-3.5 text-sm font-semibold text-zinc-900 shadow-lg shadow-black/30 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-40"
+            className="whoop-btn-primary pointer-events-auto w-full max-w-[712px] py-3.5 shadow-xl shadow-black/70"
           >
             {isSaving ? "Saving…" : confirmLogLabel(addToDay, saveAsMeal, saveAsFood, logDate)}
           </button>
@@ -102,15 +102,15 @@ export function EstimateReviewPage({
     >
       <div className="space-y-5 pb-28">
         {error && (
-          <p className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-300">
+          <p className="rounded-lg border border-whoop-red/35 bg-whoop-red/10 px-4 py-3 text-sm text-[#ff7085]">
             {error}
           </p>
         )}
 
         {input.photoUrls.length > 0 && (
-          <section>
-            <h2 className="mb-3 text-sm font-medium text-zinc-400">Photo for this entry</h2>
-            <div className="grid grid-cols-2 gap-2">
+          <section className="whoop-card p-5">
+            <h2 className="whoop-eyebrow mb-3">Photo for this entry</h2>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {input.photoUrls.map((url, index) => {
                 const selected = index === selectedPhotoIndex;
                 return (
@@ -118,10 +118,10 @@ export function EstimateReviewPage({
                     key={`${url}-${index}`}
                     type="button"
                     onClick={() => setSelectedPhotoIndex(index)}
-                    className={`relative overflow-hidden rounded-2xl border text-left transition ${
+                    className={`relative overflow-hidden rounded-xl border text-left transition ${
                       selected
-                        ? "border-amber-400 ring-2 ring-amber-400/60"
-                        : "border-white/10 hover:border-white/20"
+                        ? "border-whoop-teal ring-2 ring-whoop-teal/50"
+                        : "border-border hover:border-border-strong"
                     }`}
                     aria-pressed={selected}
                   >
@@ -134,52 +134,56 @@ export function EstimateReviewPage({
         )}
 
         {isValid && (
-          <section className="rounded-2xl border border-white/10 bg-white/4 p-4">
-            <h2 className="mb-3 text-sm font-medium text-zinc-400">Preview</h2>
+          <section className="whoop-card p-5">
+            <h2 className="whoop-eyebrow mb-3">Preview</h2>
             <MacroChips macros={payload} size="md" />
           </section>
         )}
 
-        <section>
-          <h2 className="mb-3 text-sm font-medium text-zinc-400">Nutrition</h2>
-          <div className="grid grid-cols-2 gap-3">
+        <section className="whoop-card p-5">
+          <h2 className="whoop-eyebrow mb-3">Nutrition</h2>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <EnergyInputFields
               kilojoules={kilojoules}
               calories={calories}
               onKilojoulesChange={onKilojoulesChange}
               onCaloriesChange={onCaloriesChange}
-              inputClass={inputClass}
+              inputClass="whoop-input"
             />
             <Field label="Protein (g)">
-              <DecimalInput value={protein} onChange={setProtein} className={inputClass} />
+              <DecimalInput value={protein} onChange={setProtein} className="whoop-input" />
             </Field>
             <Field label="Carbs (g)">
-              <DecimalInput value={carbs} onChange={setCarbs} className={inputClass} />
+              <DecimalInput value={carbs} onChange={setCarbs} className="whoop-input" />
             </Field>
             <Field label="Fat (g)">
-              <DecimalInput value={fat} onChange={setFat} className={inputClass} />
+              <DecimalInput value={fat} onChange={setFat} className="whoop-input" />
             </Field>
           </div>
         </section>
 
-        <section className="rounded-2xl border border-white/10 bg-white/4 p-4">
-          <h2 className="mb-2 text-base font-medium text-zinc-100">{estimate.name}</h2>
+        <section className="whoop-card p-5">
+          <h2 className="mb-2 text-base font-bold text-white">{estimate.name}</h2>
           <div className="mb-3 flex flex-wrap gap-2">
             <Badge
               label={estimate.source === "label" ? "From label" : "Estimated"}
-              color={estimate.source === "label" ? "text-green-400 bg-green-500/15" : "text-amber-400 bg-amber-500/15"}
+              color={
+                estimate.source === "label"
+                  ? "border-whoop-green/35 bg-whoop-green/10 text-whoop-green"
+                  : "border-whoop-teal/35 bg-whoop-teal/10 text-whoop-teal"
+              }
             />
             <Badge
               label={`${estimate.confidence} confidence`}
               color={confidenceColor(estimate.confidence)}
             />
           </div>
-          <p className="text-sm leading-relaxed text-zinc-300">{estimate.summary}</p>
+          <p className="text-sm leading-relaxed text-[#d5dae2]">{estimate.summary}</p>
           {estimate.assumptions.length > 0 && (
             <ul className="mt-3 space-y-1.5">
               {estimate.assumptions.map((item) => (
-                <li key={item} className="flex gap-2 text-xs leading-relaxed text-zinc-500">
-                  <span className="text-zinc-600">•</span>
+                <li key={item} className="flex gap-2 text-xs leading-relaxed text-[#8e96a3]">
+                  <span className="text-whoop-teal">•</span>
                   <span>{item}</span>
                 </li>
               ))}
@@ -187,39 +191,41 @@ export function EstimateReviewPage({
           )}
         </section>
 
-        <Field label="Name">
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Chicken sandwich"
-            className={inputClass}
-          />
-        </Field>
+        <div className="whoop-card space-y-5 p-5">
+          <Field label="Name">
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Chicken sandwich"
+              className="whoop-input"
+            />
+          </Field>
 
-        <section>
-          <h2 className="mb-3 text-sm font-medium text-zinc-400">Meal slot</h2>
-          <div className="grid grid-cols-2 gap-2">
-            {slots.map(({ value, label }) => (
-              <button
-                key={value}
-                type="button"
-                onClick={() => setSlot(value)}
-                className={`rounded-xl border py-2.5 text-sm font-medium transition ${
-                  slot === value
-                    ? "border-amber-500/50 bg-amber-500/15 text-amber-400"
-                    : "border-white/10 bg-white/4 text-zinc-400 hover:border-white/20 hover:text-zinc-200"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </section>
+          <section>
+            <h2 className="whoop-eyebrow mb-2.5">Meal slot</h2>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {slots.map(({ value, label }) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setSlot(value)}
+                  className={`rounded-lg border py-2.5 text-xs font-bold uppercase tracking-[0.12em] transition ${
+                    slot === value
+                      ? "border-whoop-teal bg-whoop-teal/15 text-whoop-teal"
+                      : "border-border bg-surface-raised text-[#8e96a3] hover:border-border-strong hover:text-white"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </section>
+        </div>
 
-        <section className="rounded-2xl border border-white/10 bg-white/4 p-4">
-          <p className="mb-2 text-xs font-medium text-zinc-500">What should we do?</p>
-          <div className="space-y-2">
+        <section className="whoop-card p-5">
+          <p className="whoop-eyebrow mb-3">Actions</p>
+          <div className="space-y-2.5">
             <ToggleOption
               checked={addToDay}
               onChange={setAddToDay}
@@ -262,15 +268,17 @@ function ToggleOption({
       role="checkbox"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition ${
+      className={`flex w-full items-center gap-3 rounded-lg border px-3.5 py-3 text-left transition ${
         checked
-          ? "border-amber-500/40 bg-amber-500/10"
-          : "border-white/10 bg-white/4 hover:border-white/20"
+          ? "border-whoop-teal/50 bg-whoop-teal/10"
+          : "border-border bg-surface-raised hover:border-border-strong"
       }`}
     >
       <span
-        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
-          checked ? "border-amber-500 bg-amber-500 text-zinc-900" : "border-white/20 bg-transparent"
+        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border ${
+          checked
+            ? "border-whoop-teal bg-whoop-teal text-[#050809]"
+            : "border-border-strong bg-transparent"
         }`}
       >
         {checked && (
@@ -280,20 +288,17 @@ function ToggleOption({
         )}
       </span>
       <span>
-        <span className="block text-sm font-medium text-zinc-100">{label}</span>
-        <span className="block text-xs text-zinc-500">{description}</span>
+        <span className="block text-sm font-semibold text-white">{label}</span>
+        <span className="block text-xs text-[#8e96a3]">{description}</span>
       </span>
     </button>
   );
 }
 
-const inputClass =
-  "w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-zinc-100 outline-none focus:border-white/20 focus:bg-white/8";
-
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-xs font-medium text-zinc-500">{label}</span>
+      <span className="whoop-eyebrow mb-2 block">{label}</span>
       {children}
     </label>
   );
@@ -301,14 +306,14 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 
 function Badge({ label, color }: { label: string; color: string }) {
   return (
-    <span className={`rounded-lg px-2 py-0.5 text-xs font-medium capitalize ${color}`}>
+    <span className={`rounded border px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.1em] ${color}`}>
       {label}
     </span>
   );
 }
 
 function confidenceColor(confidence: FoodEstimate["confidence"]): string {
-  if (confidence === "high") return "text-green-400 bg-green-500/15";
-  if (confidence === "medium") return "text-amber-400 bg-amber-500/15";
-  return "text-rose-400 bg-rose-500/15";
+  if (confidence === "high") return "border-whoop-green/35 bg-whoop-green/10 text-whoop-green";
+  if (confidence === "medium") return "border-whoop-yellow/35 bg-whoop-yellow/10 text-whoop-yellow";
+  return "border-whoop-red/35 bg-whoop-red/10 text-[#ff4d67]";
 }

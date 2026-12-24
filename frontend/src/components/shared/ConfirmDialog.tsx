@@ -42,7 +42,7 @@ export function ConfirmDialog({
         type="button"
         aria-label="Close dialog"
         disabled={loading}
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm disabled:cursor-not-allowed"
+        className="absolute inset-0 bg-black/80 backdrop-blur-sm disabled:cursor-not-allowed"
         onClick={onCancel}
       />
       <div
@@ -50,22 +50,25 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
         aria-describedby={message ? "confirm-dialog-message" : undefined}
-        className="relative w-full max-w-sm rounded-2xl border border-white/10 bg-surface-elevated p-5 shadow-2xl shadow-black/50"
+        className="relative w-full max-w-sm rounded-xl border border-border-strong bg-surface-elevated p-5 shadow-2xl shadow-black/80"
       >
-        <h3 id="confirm-dialog-title" className="text-base font-semibold text-white">
+        <h3
+          id="confirm-dialog-title"
+          className="text-sm font-extrabold uppercase tracking-[0.12em] text-white"
+        >
           {title}
         </h3>
         {message && (
-          <p id="confirm-dialog-message" className="mt-2 text-sm leading-relaxed text-zinc-400">
+          <p id="confirm-dialog-message" className="mt-2 text-sm leading-relaxed text-[#8e96a3]">
             {message}
           </p>
         )}
-        <div className="mt-4 flex gap-2">
+        <div className="mt-5 flex gap-2.5">
           <button
             type="button"
             disabled={loading}
             onClick={onCancel}
-            className="flex-1 rounded-xl border border-white/10 bg-white/5 py-2.5 text-sm font-semibold text-zinc-300 transition hover:bg-white/10 disabled:opacity-40"
+            className="whoop-btn-secondary flex-1 py-2.5"
           >
             {cancelLabel}
           </button>
@@ -73,10 +76,10 @@ export function ConfirmDialog({
             type="button"
             disabled={loading}
             onClick={onConfirm}
-            className={`flex-1 rounded-xl py-2.5 text-sm font-semibold transition disabled:opacity-40 ${
+            className={`flex-1 py-2.5 ${
               destructive
-                ? "bg-rose-600 text-white hover:bg-rose-500"
-                : "bg-amber-500 text-zinc-900 hover:bg-amber-400"
+                ? "rounded-lg bg-whoop-red text-xs font-bold uppercase tracking-[0.12em] text-white transition hover:bg-[#ff2a4a] disabled:opacity-40"
+                : "whoop-btn-primary"
             }`}
           >
             {loading ? "Working…" : confirmLabel}

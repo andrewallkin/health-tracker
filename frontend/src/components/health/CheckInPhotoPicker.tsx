@@ -77,14 +77,14 @@ export function CheckInPhotoPicker({ photos, onChange }: CheckInPhotoPickerProps
   return (
     <section>
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-sm font-medium text-zinc-400">Photos (optional)</h2>
-        <span className="text-xs text-zinc-500">
+        <h2 className="whoop-eyebrow">Photos (optional)</h2>
+        <span className="text-xs font-bold tabular-nums text-[#6b7380]">
           {photos.length}/{MAX_PHOTOS}
         </span>
       </div>
 
       {photos.length > 0 && (
-        <div className="mb-3 grid grid-cols-2 gap-2">
+        <div className="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {photos.map((photo, index) => (
             <div key={`${photo.path}-${index}`} className="relative">
               <MealPhotoView src={photo.displayUrl} alt={`Check-in photo ${index + 1}`} />
@@ -92,7 +92,7 @@ export function CheckInPhotoPicker({ photos, onChange }: CheckInPhotoPickerProps
                 type="button"
                 disabled={isLoading}
                 onClick={() => removePhoto(index)}
-                className="absolute top-2 right-2 rounded-lg bg-black/60 px-2 py-1 text-xs font-medium text-zinc-100 backdrop-blur-sm transition hover:bg-black/75 disabled:opacity-50"
+                className="absolute top-2 right-2 rounded-md border border-border-strong bg-black/80 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-white transition hover:bg-black disabled:opacity-50"
               >
                 Remove
               </button>
@@ -102,12 +102,12 @@ export function CheckInPhotoPicker({ photos, onChange }: CheckInPhotoPickerProps
       )}
 
       {!atLimit && (
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-3">
           <button
             type="button"
             disabled={isLoading}
             onClick={openCamera}
-            className="flex flex-col items-center gap-2 rounded-2xl border border-white/10 bg-white/4 px-3 py-5 text-sm font-medium text-zinc-300 transition hover:border-white/20 hover:bg-white/6 disabled:opacity-50"
+            className="flex flex-col items-center gap-2 rounded-lg border border-border-strong bg-surface-raised px-3 py-5 text-xs font-bold uppercase tracking-[0.12em] text-[#d5dae2] transition hover:border-whoop-teal/50 hover:text-white disabled:opacity-50"
           >
             <CameraIcon />
             Take photo
@@ -116,7 +116,7 @@ export function CheckInPhotoPicker({ photos, onChange }: CheckInPhotoPickerProps
             type="button"
             disabled={isLoading}
             onClick={openUpload}
-            className="flex flex-col items-center gap-2 rounded-2xl border border-white/10 bg-white/4 px-3 py-5 text-sm font-medium text-zinc-300 transition hover:border-white/20 hover:bg-white/6 disabled:opacity-50"
+            className="flex flex-col items-center gap-2 rounded-lg border border-border-strong bg-surface-raised px-3 py-5 text-xs font-bold uppercase tracking-[0.12em] text-[#d5dae2] transition hover:border-whoop-teal/50 hover:text-white disabled:opacity-50"
           >
             <UploadIcon />
             Upload photo
@@ -124,8 +124,8 @@ export function CheckInPhotoPicker({ photos, onChange }: CheckInPhotoPickerProps
         </div>
       )}
 
-      {isLoading && <p className="mt-2 text-xs text-zinc-500">Uploading photo…</p>}
-      {error && <p className="mt-2 text-xs text-rose-400">{error}</p>}
+      {isLoading && <p className="mt-2 text-xs text-[#8e96a3]">Uploading photo…</p>}
+      {error && <p className="mt-2 text-xs text-[#ff4d67]">{error}</p>}
 
       <input
         ref={cameraInputRef}
@@ -156,7 +156,7 @@ function resetInput(ref: RefObject<HTMLInputElement | null>) {
 
 function CameraIcon() {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
       <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z" />
       <circle cx="12" cy="13" r="3" />
     </svg>
@@ -165,7 +165,7 @@ function CameraIcon() {
 
 function UploadIcon() {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
       <path d="M12 3v12M7 8l5-5 5 5M5 21h14" />
     </svg>
   );

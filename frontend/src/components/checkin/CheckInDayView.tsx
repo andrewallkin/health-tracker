@@ -10,8 +10,10 @@ import {
 import { addDays, formatDayHeader, isToday, toDateKey } from "../../lib/dates";
 import { PAGE_SHELL } from "../../lib/layout";
 import { isFutureDate } from "../../lib/logLabels";
+import { PlusIcon, ScaleIcon } from "../shared/Icons";
 import { DateNav } from "../layout/DateNav";
 import { CheckInCard } from "../health/CheckInCard";
+import { MealPhotoView } from "../nutrition/shared/MealPhotoView";
 
 interface CheckInDayViewProps {
   selectedDate: string;
@@ -48,6 +50,18 @@ export function CheckInDayView({
   const title = isToday(selectedDate) ? "Today" : formatDayHeader(selectedDate);
   const future = isFutureDate(selectedDate);
 
+  const handleDelete = () => {
+    void (async () => {
+      const ok = await confirm({
+        title: "Delete check-in?",
+        message: "This will remove the check-in and its photos for this day.",
+        confirmLabel: "Delete",
+        destructive: true,
+      });
+      if (ok) onDeleteCheckIn();
+    })();
+  };
+
   return (
     <div className={PAGE_SHELL}>
       <DateNav
@@ -61,19 +75,19 @@ export function CheckInDayView({
       />
 
       {future ? (
-        <div className="rounded-2xl border border-dashed border-white/10 px-4 py-16 text-center">
-          <p className="text-sm text-zinc-500">No check-ins for future dates</p>
+        <div className="whoop-card border-dashed px-6 py-16 text-center">
+          <p className="whoop-eyebrow">No check-ins for future dates</p>
         </div>
       ) : (
         <>
           {deleteCheckInError && (
-            <div className="mb-3 flex items-start justify-between gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2">
-              <p className="text-sm text-rose-300">{deleteCheckInError}</p>
+            <div className="mb-4 flex items-start justify-between gap-3 rounded-lg border border-whoop-red/35 bg-whoop-red/10 px-4 py-3">
+              <p className="text-sm text-[#ff7085]">{deleteCheckInError}</p>
               {onDismissDeleteCheckInError && (
                 <button
                   type="button"
                   onClick={onDismissDeleteCheckInError}
-                  className="shrink-0 text-xs font-medium text-rose-200"
+                  className="shrink-0 text-xs font-bold uppercase tracking-[0.12em] text-[#ff7085]"
                 >
                   Dismiss
                 </button>
@@ -82,100 +96,136 @@ export function CheckInDayView({
           )}
 
           {checkInLoadError && (
-            <div className="mb-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2">
-              <p className="text-sm text-rose-300">{checkInLoadError}</p>
-              <p className="mt-1 text-xs text-rose-200/70">
+            <div className="mb-4 rounded-lg border border-whoop-red/35 bg-whoop-red/10 px-4 py-3">
+              <p className="text-sm text-[#ff7085]">{checkInLoadError}</p>
+              <p className="mt-1 text-xs text-[#ff7085]/70">
                 If this persists, run database migrations on the backend.
               </p>
             </div>
           )}
 
           {checkInLoading ? (
-            <div className="rounded-2xl border border-white/10 bg-surface-elevated/80 px-4 py-16 text-center">
-              <p className="text-sm text-zinc-500">Loading check-in…</p>
+            <div className="whoop-card px-6 py-16 text-center">
+              <p className="whoop-eyebrow">Loading check-in telemetry…</p>
             </div>
-          ) : checkIn ? (
-            <CheckInCard
-              checkIn={checkIn}
-              sevenDayAvg={sevenDayAvg}
-              onEdit={onEditCheckIn}
-              onDelete={() => {
-                void (async () => {
-                  const ok = await confirm({
-                    title: "Delete check-in?",
-                    message: "This will remove the check-in and its photos for this day.",
-                    confirmLabel: "Delete",
-                    destructive: true,
-                  });
-                  if (ok) onDeleteCheckIn();
-                })();
-              }}
-              isDeleting={isDeletingCheckIn}
-            />
           ) : (
-            <div className="rounded-2xl border border-dashed border-white/10 bg-surface-elevated/50 px-4 py-16 text-center">
-              <p className="mb-4 text-sm text-zinc-500">No check-in yet</p>
-              {sevenDayAvg && (
-                <p className="mb-4 text-sm text-zinc-400">
-                  7-day avg{" "}
-                  <span className="font-semibold text-zinc-200">
-                    {formatSevenDayAvgKg(sevenDayAvg.averageKg)} kg
-                  </span>
-                  <span className="text-zinc-500">
-                    {" "}
-                    · {sevenDayAvg.sampleCount} of 7 days
-                  </span>
-                </p>
-              )}
-              <button
-                type="button"
-                onClick={onAddCheckIn}
-                className="rounded-full bg-teal-500 px-5 py-2.5 text-sm font-semibold text-zinc-900 transition hover:bg-teal-400"
-              >
-                Add check-in
-              </button>
-            </div>
-          )}
-
-          {!checkInLoading && (
-            <div className="mt-4 rounded-2xl border border-white/10 bg-surface-elevated/80 p-4">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
-                7-day avg change
-              </p>
-              <div className="mt-3 grid grid-cols-2 gap-3">
-                {rollingDeltas.map((delta, index) => (
-                  <div key={ROLLING_AVG_DELTA_PERIODS[index].fullLabel}>
-                    <p className="text-xs text-zinc-500">
-                      {delta?.label ?? ROLLING_AVG_DELTA_PERIODS[index].fullLabel}
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
+              {/* Left Weight & Rolling Deltas Column */}
+              <div className="space-y-4 lg:col-span-5">
+                {checkIn ? (
+                  <CheckInCard
+                    checkIn={checkIn}
+                    sevenDayAvg={sevenDayAvg}
+                    onEdit={onEditCheckIn}
+                    onDelete={handleDelete}
+                    isDeleting={isDeletingCheckIn}
+                    hidePhotos
+                  />
+                ) : (
+                  <div className="whoop-card-hero p-6 text-center">
+                    <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-border-strong bg-surface-raised text-whoop-teal">
+                      <ScaleIcon size={22} />
+                    </span>
+                    <p className="mt-4 text-xs font-bold uppercase tracking-[0.14em] text-[#8e96a3]">
+                      No check-in logged
                     </p>
-                    <p
-                      className={
-                        delta === null
-                          ? "text-sm font-semibold text-zinc-500"
-                          : delta.deltaKg < 0
-                            ? "text-sm font-semibold text-teal-400"
-                            : delta.deltaKg > 0
-                              ? "text-sm font-semibold text-rose-400"
-                              : "text-sm font-semibold text-zinc-300"
-                      }
+                    {sevenDayAvg && (
+                      <p className="mt-2 text-xs font-semibold uppercase tracking-[0.1em] text-[#6b7380]">
+                        7-Day Avg{" "}
+                        <span className="tabular-nums text-white">
+                          {formatSevenDayAvgKg(sevenDayAvg.averageKg)} kg
+                        </span>{" "}
+                        · {sevenDayAvg.sampleCount}/7 days
+                      </p>
+                    )}
+                    <button
+                      type="button"
+                      onClick={onAddCheckIn}
+                      className="whoop-btn-primary mt-5 w-full py-3"
                     >
-                      {delta === null ? "—" : formatSignedKg(delta.deltaKg)}
-                    </p>
+                      <PlusIcon size={15} />
+                      Add check-in
+                    </button>
                   </div>
-                ))}
+                )}
+
+                <div className="whoop-card p-4 sm:p-5">
+                  <p className="whoop-eyebrow mb-3.5">7-Day Avg Change</p>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {rollingDeltas.map((delta, index) => (
+                      <div
+                        key={ROLLING_AVG_DELTA_PERIODS[index].fullLabel}
+                        className="whoop-tile px-3.5 py-3"
+                      >
+                        <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-[#8e96a3]">
+                          {delta?.label ?? ROLLING_AVG_DELTA_PERIODS[index].fullLabel}
+                        </p>
+                        <p
+                          className={`whoop-metric mt-1.5 text-2xl font-bold leading-none ${
+                            delta === null
+                              ? "text-[#58606e]"
+                              : delta.deltaKg < 0
+                                ? "text-whoop-teal"
+                                : delta.deltaKg > 0
+                                  ? "text-[#ff4d67]"
+                                  : "text-white"
+                          }`}
+                        >
+                          {delta === null ? "—" : formatSignedKg(delta.deltaKg)}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Progress Photos & Notes Column */}
+              <div className="space-y-4 lg:col-span-7">
+                <section className="whoop-card p-4 sm:p-5">
+                  <div className="mb-4 flex items-center justify-between">
+                    <h2 className="whoop-eyebrow">Progress Photos</h2>
+                    <span className="text-[11px] font-bold uppercase tracking-[0.12em] tabular-nums text-[#6b7380]">
+                      {checkIn?.photos.length ?? 0} uploaded
+                    </span>
+                  </div>
+
+                  {checkIn && checkIn.photos.length > 0 ? (
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                      {checkIn.photos.map((photo) => (
+                        <MealPhotoView
+                          key={photo.id}
+                          src={photo.imageUrl}
+                          alt="Check-in progress photo"
+                        />
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="rounded-lg border border-dashed border-border-strong bg-surface-raised/40 px-4 py-12 text-center">
+                      <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#6b7380]">
+                        No progress photos for this day
+                      </p>
+                      <button
+                        type="button"
+                        onClick={onAddCheckIn}
+                        className="whoop-btn-secondary mt-4 px-4 py-2 text-[11px]"
+                      >
+                        {checkIn ? "Add photos" : "Log check-in"}
+                      </button>
+                    </div>
+                  )}
+                </section>
+
+                {checkIn?.notes && (
+                  <section className="whoop-card p-4 sm:p-5">
+                    <h2 className="whoop-eyebrow mb-2.5">Daily Notes</h2>
+                    <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#d5dae2]">
+                      {checkIn.notes}
+                    </p>
+                  </section>
+                )}
               </div>
             </div>
           )}
-
-          <div className="pointer-events-none fixed inset-x-0 bottom-24 z-10 flex justify-center px-4">
-            <button
-              type="button"
-              onClick={onAddCheckIn}
-              className="pointer-events-auto flex w-full max-w-[448px] items-center justify-center gap-2 rounded-full bg-teal-500 py-3.5 text-sm font-semibold text-zinc-900 shadow-lg shadow-black/30 transition hover:bg-teal-400 active:scale-[0.98]"
-            >
-              {checkIn ? "Edit check-in" : "Check in"}
-            </button>
-          </div>
         </>
       )}
     </div>

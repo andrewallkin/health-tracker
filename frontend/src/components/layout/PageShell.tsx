@@ -1,42 +1,49 @@
 import type { ReactNode } from "react";
+import { BackIcon } from "../shared/Icons";
 
 interface PageShellProps {
   title: string;
   subtitle?: string;
   onBack?: () => void;
+  wide?: boolean;
   children: ReactNode;
   footer?: ReactNode;
 }
 
-export function PageShell({ title, subtitle, onBack, children, footer }: PageShellProps) {
+export function PageShell({
+  title,
+  subtitle,
+  onBack,
+  wide = false,
+  children,
+  footer,
+}: PageShellProps) {
   return (
-    <div className="mx-auto min-h-full max-w-[480px] px-4 pb-8 pt-6">
-      <header className="mb-6 flex items-center gap-3">
+    <div className={wide ? "flow-shell-wide" : "flow-shell"}>
+      <header className="mb-6 flex items-center gap-3.5 border-b border-border pb-4">
         {onBack && (
           <button
             type="button"
             onClick={onBack}
             aria-label="Go back"
-            className="rounded-xl border border-white/10 bg-white/5 p-2.5 text-zinc-400 transition hover:bg-white/10 hover:text-zinc-200"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-elevated text-[#8e96a3] transition hover:border-border-strong hover:text-white"
           >
-            <BackIcon />
+            <BackIcon size={18} />
           </button>
         )}
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-2xl font-bold tracking-tight text-white">{title}</h1>
-          {subtitle && <p className="mt-0.5 text-sm text-zinc-500">{subtitle}</p>}
+          <h1 className="truncate text-lg font-extrabold uppercase tracking-[0.1em] text-white sm:text-xl">
+            {title}
+          </h1>
+          {subtitle && (
+            <p className="mt-0.5 text-xs font-medium text-[#8e96a3] sm:text-sm">
+              {subtitle}
+            </p>
+          )}
         </div>
       </header>
       {children}
       {footer}
     </div>
-  );
-}
-
-function BackIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M19 12H5M12 19l-7-7 7-7" />
-    </svg>
   );
 }
