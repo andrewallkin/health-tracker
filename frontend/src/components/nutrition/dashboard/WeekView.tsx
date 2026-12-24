@@ -85,120 +85,168 @@ export function WeekView({
     <div className={PAGE_SHELL}>
       <DateNav
         label={formatWeekRange(start, end)}
-        sublabel="Weekly summary"
+        sublabel="Weekly nutrition"
         onPrev={() => onAnchorChange(addWeeks(anchorDate, -1))}
         onNext={() => onAnchorChange(addWeeks(anchorDate, 1))}
       />
 
       {loading ? (
-        <p className="py-8 text-center text-sm text-zinc-500">Loading week…</p>
+        <div className="whoop-card px-6 py-16 text-center">
+          <p className="whoop-eyebrow">Loading weekly telemetry…</p>
+        </div>
       ) : (
-        <>
-      <div className="mb-5 grid grid-cols-4 gap-2 rounded-2xl border border-white/10 bg-surface-elevated/80 p-4">
-        <Stat label="Avg kcal" value={summary.averages.calories} accent="text-amber-400" />
-        <Stat label="Avg P" value={`${summary.averages.protein}g`} accent="text-protein" />
-        <Stat label="Avg C" value={`${summary.averages.carbs}g`} accent="text-carbs" />
-        <Stat label="Avg F" value={`${summary.averages.fat}g`} accent="text-fat" />
-      </div>
-
-      <EnergyBalanceCard balance={balance} mode="average" />
-
-      <div className="mb-4 rounded-2xl border border-white/10 bg-white/4 p-5">
-        <div className="mb-4 flex items-end justify-between">
-          <p className="text-sm font-medium text-zinc-400">Daily calories</p>
-          <p className="text-xs text-zinc-500">
-            {summary.daysOnTarget} / {summary.daysLogged} days on target
-          </p>
-        </div>
-
-        <div className="relative flex h-44 items-end justify-between gap-1.5">
-          <div
-            className="pointer-events-none absolute inset-x-0 border-t border-dashed border-amber-500/40"
-            style={{ bottom: `${(goal.calories / maxCalories) * 100}%` }}
-          />
-          {summary.days.map((day) => {
-            const future = isFutureDate(day.date);
-            const heightPct =
-              day.countsInAverages && day.consumed.calories > 0
-                ? (day.consumed.calories / maxCalories) * 100
-                : 0;
-            const heat = day.notTracked
-              ? "none"
-              : calorieHeatLevel(day.consumed.calories, goal.calories);
-            const barColor =
-              future
-                ? "bg-zinc-800/20"
-                : day.notTracked
-                ? "bg-zinc-700/40"
-                : heat === "none"
-                ? "bg-zinc-700/40"
-                : heat === "under"
-                  ? "bg-emerald-500/70"
-                  : heat === "near"
-                    ? "bg-amber-500/80"
-                    : "bg-rose-500/70";
-
-            const calorieLabel = day.notTracked
-              ? "N/T"
-              : day.consumed.calories > 0
-                ? String(day.consumed.calories)
-                : "—";
-
-            const bar = (
-              <>
-                <span
-                  className={`text-[10px] font-medium text-zinc-500 ${
-                    day.notTracked && !future ? "opacity-100" : "opacity-0 transition group-hover:opacity-100"
-                  }`}
-                >
-                  {calorieLabel}
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+            <div className="whoop-card p-4 sm:p-5 lg:col-span-7">
+              <div className="mb-3 flex items-center justify-between">
+                <h2 className="whoop-eyebrow">7-Day Averages</h2>
+                <span className="text-[11px] font-bold uppercase tracking-[0.12em] tabular-nums text-[#8e96a3]">
+                  {summary.daysOnTarget} / {summary.daysLogged} on target
                 </span>
-                <div className="relative flex h-36 w-full items-end">
-                  <div
-                    className={`w-full rounded-t-md transition group-hover:opacity-90 ${barColor} ${isToday(day.date) ? "ring-1 ring-white/30" : ""}`}
-                    style={{
-                      height: `${Math.max(heightPct, day.countsInAverages ? 4 : 2)}%`,
-                    }}
-                  />
-                </div>
-                <span
-                  className={`text-[11px] font-semibold ${isToday(day.date) ? "text-amber-400" : future ? "text-zinc-700" : "text-zinc-500"}`}
-                >
-                  {weekdayShort(day.date)}
+              </div>
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                <Stat
+                  label="Avg kcal"
+                  value={summary.averages.calories.toLocaleString()}
+                  accent="text-whoop-teal"
+                />
+                <Stat
+                  label="Avg protein"
+                  value={`${summary.averages.protein}g`}
+                  accent="text-protein"
+                />
+                <Stat
+                  label="Avg carbs"
+                  value={`${summary.averages.carbs}g`}
+                  accent="text-carbs"
+                />
+                <Stat
+                  label="Avg fat"
+                  value={`${summary.averages.fat}g`}
+                  accent="text-fat"
+                />
+              </div>
+            </div>
+
+            <div className="lg:col-span-5">
+              <EnergyBalanceCard balance={balance} mode="average" />
+            </div>
+          </div>
+
+          <div className="whoop-card p-5 sm:p-6">
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <h2 className="whoop-eyebrow">Daily Calories</h2>
+                <p className="mt-1 text-xs text-[#6b7380]">
+                  Target line: {goal.calories.toLocaleString()} kcal · Tap any day to open
+                </p>
+              </div>
+              <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.12em] text-[#8e96a3]">
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-sm bg-whoop-green" /> Under
                 </span>
-              </>
-            );
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-sm bg-whoop-yellow" /> Near
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-sm bg-whoop-red" /> Over
+                </span>
+              </div>
+            </div>
 
-            if (future) {
-              return (
-                <div
-                  key={day.date}
-                  className="flex min-w-0 flex-1 flex-col items-center gap-2 opacity-50"
-                  aria-hidden
-                >
-                  {bar}
-                </div>
-              );
-            }
+            <div className="relative flex h-56 items-end justify-between gap-2 sm:h-64 sm:gap-3">
+              <div
+                className="pointer-events-none absolute inset-x-0 border-t border-dashed border-whoop-teal/50"
+                style={{ bottom: `calc(${(goal.calories / maxCalories) * 100}% * 0.78 + 26px)` }}
+              />
+              {summary.days.map((day) => {
+                const future = isFutureDate(day.date);
+                const heightPct =
+                  day.countsInAverages && day.consumed.calories > 0
+                    ? (day.consumed.calories / maxCalories) * 100
+                    : 0;
+                const heat = day.notTracked
+                  ? "none"
+                  : calorieHeatLevel(day.consumed.calories, goal.calories);
+                const barColor = future
+                  ? "bg-[#191d24]"
+                  : day.notTracked
+                    ? "bg-[#2a303a]"
+                    : heat === "none"
+                      ? "bg-[#232830]"
+                      : heat === "under"
+                        ? "bg-whoop-green/85"
+                        : heat === "near"
+                          ? "bg-whoop-yellow/85"
+                          : "bg-whoop-red/85";
 
-            return (
-              <button
-                key={day.date}
-                type="button"
-                onClick={() => onSelectDate(day.date)}
-                className="group flex min-w-0 flex-1 flex-col items-center gap-2"
-              >
-                {bar}
-              </button>
-            );
-          })}
+                const calorieLabel = day.notTracked
+                  ? "N/T"
+                  : day.consumed.calories > 0
+                    ? day.consumed.calories.toLocaleString()
+                    : "—";
+
+                const bar = (
+                  <>
+                    <span
+                      className={`text-[11px] font-bold tabular-nums text-[#b4bcc8] ${
+                        day.notTracked && !future
+                          ? "opacity-100"
+                          : "opacity-75 transition group-hover:opacity-100"
+                      }`}
+                    >
+                      {calorieLabel}
+                    </span>
+                    <div className="relative flex h-40 w-full items-end justify-center sm:h-48">
+                      <div
+                        className={`mx-auto w-full max-w-[44px] rounded-t-sm transition group-hover:brightness-110 ${barColor} ${
+                          isToday(day.date) ? "ring-1 ring-white/70" : ""
+                        }`}
+                        style={{
+                          height: `${Math.max(heightPct, day.countsInAverages ? 5 : 2)}%`,
+                        }}
+                      />
+                    </div>
+                    <span
+                      className={`text-[11px] font-bold uppercase tracking-[0.12em] ${
+                        isToday(day.date)
+                          ? "text-whoop-teal"
+                          : future
+                            ? "text-[#5c6573]"
+                            : "text-[#8e96a3]"
+                      }`}
+                    >
+                      {weekdayShort(day.date)}
+                    </span>
+                  </>
+                );
+
+                if (future) {
+                  return (
+                    <div
+                      key={day.date}
+                      className="flex min-w-0 flex-1 flex-col items-center gap-2 opacity-60"
+                      aria-hidden
+                    >
+                      {bar}
+                    </div>
+                  );
+                }
+
+                return (
+                  <button
+                    key={day.date}
+                    type="button"
+                    onClick={() => onSelectDate(day.date)}
+                    className="group flex min-w-0 flex-1 flex-col items-center gap-2"
+                  >
+                    {bar}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
-
-        <p className="mt-3 text-center text-[10px] text-zinc-600">
-          Dashed line = {goal.calories} kcal goal · tap a day to open
-        </p>
-      </div>
-        </>
       )}
     </div>
   );
@@ -206,9 +254,9 @@ export function WeekView({
 
 function Stat({ label, value, accent }: { label: string; value: string | number; accent: string }) {
   return (
-    <div className="text-center">
-      <p className="text-[10px] font-medium uppercase tracking-wide text-zinc-500">{label}</p>
-      <p className={`mt-1 text-lg font-semibold tabular-nums ${accent}`}>{value}</p>
+    <div className="whoop-tile px-3 py-3">
+      <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-[#8e96a3]">{label}</p>
+      <p className={`whoop-metric mt-2 text-2xl font-bold leading-none ${accent}`}>{value}</p>
     </div>
   );
 }

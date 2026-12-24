@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   bandFromSleepScore,
   BAND_STYLES,
@@ -8,24 +9,17 @@ import { isToday, weekdayShort } from "../../lib/dates";
 import { isFutureDate } from "../../lib/logLabels";
 import type { DailyHealth } from "../../types/health";
 
-/** Indigo matching the Sleep label / day-view fallback ring. */
-const SLEEP_BAR_FILL = "#818cf8";
+const SLEEP_BAR_FILL = "#7ba1bb";
 
 interface HealthWeekBarChartProps {
   title: string;
-  emoji?: string;
+  icon?: ReactNode;
   hint?: string;
   days: DailyHealth[];
   getValue: (day: DailyHealth) => number;
   getTarget?: (day: DailyHealth) => number;
-  /** When true, lower values vs target are better (stress). */
   lowerIsBetter?: boolean;
-  /**
-   * Sleep mode: solid indigo bars (height = duration) plus a score-coloured
-   * pip under each bar when a sleep score exists.
-   */
   sleepDurationWithScorePip?: boolean;
-  /** Stack each bar as resting (blue) + active (rose), height by total. */
   stackedCalories?: boolean;
   maxValue: number;
   goalLine?: number;
@@ -35,7 +29,7 @@ interface HealthWeekBarChartProps {
 
 export function HealthWeekBarChart({
   title,
-  emoji,
+  icon,
   hint,
   days,
   getValue,
@@ -66,20 +60,24 @@ export function HealthWeekBarChart({
   }
 
   return (
-    <div className="mb-4 overflow-visible rounded-2xl border border-white/10 bg-surface-elevated/70 p-5">
-      <div className="relative z-0 mb-3 flex items-end justify-between">
-        <p className="flex items-center gap-1.5 text-sm font-medium text-zinc-300">
-          {emoji && <span>{emoji}</span>}
+    <div className="whoop-card flex flex-col justify-between overflow-visible p-5">
+      <div className="mb-3 flex items-end justify-between gap-2">
+        <p className="whoop-eyebrow flex items-center gap-2 text-white">
+          {icon}
           {title}
         </p>
-        {hint && <p className="text-xs text-zinc-500">{hint}</p>}
+        {hint && (
+          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#6b7380]">
+            {hint}
+          </p>
+        )}
       </div>
 
-      <div className="relative z-10 flex h-56 items-end justify-between gap-1.5 pt-6">
+      <div className="relative z-10 flex h-52 items-end justify-between gap-2 pt-6">
         {goalLine !== undefined && (
           <div
-            className="pointer-events-none absolute inset-x-0 border-t border-dashed border-white/25"
-            style={{ bottom: `${(goalLine / scaleMax) * 100}%` }}
+            className="pointer-events-none absolute inset-x-0 border-t border-dashed border-whoop-teal/45"
+            style={{ bottom: `calc(${(goalLine / scaleMax) * 100}% * 0.78 + 24px)` }}
           />
         )}
         {days.map((day) => {
@@ -100,26 +98,28 @@ export function HealthWeekBarChart({
           const hoverLabel =
             value > 0
               ? sleepDurationWithScorePip && day.sleepScore !== null
-                ? `${formatBarLabel(value)} · ${day.sleepScore}`
+                ? `${formatBarLabel(value)} · ${day.sleepScore}%`
                 : formatBarLabel(value)
               : "—";
 
           const barBody = stackedCalories ? (
             <div
-              className={`flex w-full flex-col justify-end overflow-hidden rounded-t-md transition group-hover:opacity-90 ${isToday(day.date) ? "ring-1 ring-white/30" : ""}`}
+              className={`mx-auto flex w-full max-w-[34px] flex-col justify-end overflow-hidden rounded-t-sm transition group-hover:brightness-110 ${
+                isToday(day.date) ? "ring-1 ring-white/70" : ""
+              }`}
               style={{ height: barHeight }}
             >
               {future || value <= 0 ? (
-                <div className="h-full w-full bg-zinc-800/25" />
+                <div className="h-full w-full bg-[#191d24]" />
               ) : (
                 <>
                   <div
-                    className="w-full bg-rose-500"
+                    className="w-full bg-whoop-teal"
                     style={{ height: `${activePct}%` }}
                     title="Active"
                   />
                   <div
-                    className="w-full bg-blue-500"
+                    className="w-full bg-whoop-blue"
                     style={{ height: `${restingPct}%` }}
                     title="Resting"
                   />
@@ -128,10 +128,12 @@ export function HealthWeekBarChart({
             </div>
           ) : (
             <div
-              className={`w-full rounded-t-md transition group-hover:opacity-90 ${isToday(day.date) ? "ring-1 ring-white/30" : ""}`}
+              className={`mx-auto w-full max-w-[34px] rounded-t-sm transition group-hover:brightness-110 ${
+                isToday(day.date) ? "ring-1 ring-white/70" : ""
+              }`}
               style={{
                 height: barHeight,
-                backgroundColor: future ? "rgb(39 39 42 / 0.25)" : barFill(day),
+                backgroundColor: future ? "#191d24" : barFill(day),
               }}
             />
           );
@@ -139,27 +141,31 @@ export function HealthWeekBarChart({
           const bar = (
             <>
               <div className="relative w-full">
-                <span className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-1 -translate-x-1/2 whitespace-nowrap rounded-md bg-surface-elevated px-1.5 py-0.5 text-[10px] font-medium text-zinc-200 opacity-0 shadow-lg ring-1 ring-white/10 transition group-hover:opacity-100">
+                <span className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-1.5 -translate-x-1/2 whitespace-nowrap rounded border border-border-strong bg-[#0d1015] px-2 py-0.5 text-[10px] font-bold tabular-nums text-white opacity-0 shadow-lg transition group-hover:opacity-100">
                   {hoverLabel}
                 </span>
-                <div className="relative flex h-44 w-full items-end">{barBody}</div>
+                <div className="relative flex h-36 w-full items-end justify-center">{barBody}</div>
               </div>
               {sleepDurationWithScorePip && (
                 <span
-                  className="mt-0.5 h-2 w-2 shrink-0 rounded-full"
+                  className="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full"
                   style={{
                     backgroundColor: future
-                      ? "rgb(63 63 70)"
-                      : (scorePipColor ?? "rgb(63 63 70)"),
+                      ? "#2a303a"
+                      : (scorePipColor ?? "#2a303a"),
                   }}
-                  title={
-                    day.sleepScore !== null ? `Score ${day.sleepScore}` : "No score"
-                  }
+                  title={day.sleepScore !== null ? `Score ${day.sleepScore}` : "No score"}
                   aria-hidden
                 />
               )}
               <span
-                className={`text-[11px] font-semibold ${isToday(day.date) ? "text-sky-400" : future ? "text-zinc-700" : "text-zinc-500"}`}
+                className={`text-[10px] font-bold uppercase tracking-[0.12em] ${
+                  isToday(day.date)
+                    ? "text-whoop-teal"
+                    : future
+                      ? "text-[#5c6573]"
+                      : "text-[#8e96a3]"
+                }`}
               >
                 {weekdayShort(day.date)}
               </span>
@@ -170,7 +176,7 @@ export function HealthWeekBarChart({
             return (
               <div
                 key={day.date}
-                className="flex min-w-0 flex-1 flex-col items-center gap-2 opacity-40"
+                className="flex min-w-0 flex-1 flex-col items-center gap-1.5 opacity-60"
                 aria-hidden
               >
                 {bar}

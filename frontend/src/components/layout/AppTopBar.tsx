@@ -1,83 +1,136 @@
 import type { AppSection } from "../../types/health";
+import type { DashboardTab } from "../../types/nutrition";
+import {
+  ActivityPulseIcon,
+  GearIcon,
+  ScaleIcon,
+  SignOutIcon,
+  UtensilsIcon,
+  WhoopBrandMark,
+} from "../shared/Icons";
 
 interface AppTopBarProps {
   section: AppSection;
+  dashboardTab: DashboardTab;
   onSectionChange: (section: AppSection) => void;
+  onDashboardTabChange: (tab: DashboardTab) => void;
   onOpenSettings?: () => void;
   onLogout?: () => void;
 }
 
-const SECTIONS: { id: AppSection; label: string }[] = [
-  { id: "food", label: "Food" },
-  { id: "activity", label: "Activity" },
-  { id: "check-in", label: "Check-in" },
+const SECTIONS: {
+  id: AppSection;
+  label: string;
+  Icon: typeof UtensilsIcon;
+}[] = [
+  { id: "food", label: "Food", Icon: UtensilsIcon },
+  { id: "activity", label: "Activity", Icon: ActivityPulseIcon },
+  { id: "check-in", label: "Check-in", Icon: ScaleIcon },
 ];
 
-export function AppTopBar({ section, onSectionChange, onOpenSettings, onLogout }: AppTopBarProps) {
+const PERIODS: { id: DashboardTab; label: string }[] = [
+  { id: "day", label: "Day" },
+  { id: "week", label: "Week" },
+  { id: "month", label: "Month" },
+];
+
+export function AppTopBar({
+  section,
+  dashboardTab,
+  onSectionChange,
+  onDashboardTabChange,
+  onOpenSettings,
+  onLogout,
+}: AppTopBarProps) {
   return (
-    <header className="fixed inset-x-0 top-0 z-30 border-b border-white/10 bg-surface/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[480px] items-center gap-2 px-4 py-3">
-        <nav aria-label="App sections" className="flex min-w-0 flex-1 rounded-full bg-white/5 p-1">
-          {SECTIONS.map((item) => {
-            const active = section === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onSectionChange(item.id)}
-                className={`flex-1 rounded-full py-2 text-xs font-semibold transition sm:text-sm ${
-                  active
-                    ? "bg-white/10 text-white shadow-sm"
-                    : "text-zinc-500 hover:text-zinc-300"
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </nav>
-
-        {onOpenSettings && (
+    <header className="fixed inset-x-0 top-0 z-30 border-b border-border bg-[#07090b]/95 backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-6 lg:h-16 lg:px-8">
+        <div className="flex items-center gap-8">
           <button
             type="button"
-            onClick={onOpenSettings}
-            aria-label="Settings"
-            className="shrink-0 rounded-xl border border-white/10 bg-white/5 p-2.5 text-zinc-400 transition hover:bg-white/10 hover:text-zinc-200"
+            onClick={() => onSectionChange("food")}
+            className="flex items-center focus:outline-none"
+            aria-label="Health Tracker home"
           >
-            <GearIcon />
+            <WhoopBrandMark />
           </button>
-        )}
 
-        {onLogout && (
-          <button
-            type="button"
-            onClick={onLogout}
-            aria-label="Sign out"
-            className="shrink-0 rounded-xl border border-white/10 bg-white/5 p-2.5 text-zinc-400 transition hover:bg-white/10 hover:text-zinc-200"
+          <nav
+            aria-label="App sections"
+            className="hidden h-16 items-stretch gap-1 lg:flex"
           >
-            <SignOutIcon />
-          </button>
-        )}
+            {SECTIONS.map(({ id, label, Icon }) => {
+              const active = section === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => onSectionChange(id)}
+                  className={`relative flex items-center gap-2 px-4 text-xs font-bold uppercase tracking-[0.14em] transition ${
+                    active ? "text-white" : "text-[#8e96a3] hover:text-white"
+                  }`}
+                >
+                  <Icon
+                    size={15}
+                    className={active ? "text-whoop-teal" : "text-[#58606e]"}
+                  />
+                  {label}
+                  {active && (
+                    <span className="absolute inset-x-3 bottom-0 h-[2px] rounded-full bg-whoop-teal shadow-[0_0_8px_#00f19f]" />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className="flex items-center gap-2 sm:gap-3">
+          <nav
+            aria-label="Dashboard timeframe"
+            className="hidden items-center rounded-lg border border-border bg-surface-elevated p-1 lg:flex"
+          >
+            {PERIODS.map((period) => {
+              const active = dashboardTab === period.id;
+              return (
+                <button
+                  key={period.id}
+                  type="button"
+                  onClick={() => onDashboardTabChange(period.id)}
+                  className={`rounded-md px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] transition ${
+                    active
+                      ? "bg-whoop-teal text-[#050809]"
+                      : "text-[#8e96a3] hover:text-white"
+                  }`}
+                >
+                  {period.label}
+                </button>
+              );
+            })}
+          </nav>
+
+          {onOpenSettings && (
+            <button
+              type="button"
+              onClick={onOpenSettings}
+              aria-label="Settings"
+              className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface-elevated text-[#8e96a3] transition hover:border-border-strong hover:text-white"
+            >
+              <GearIcon size={18} />
+            </button>
+          )}
+
+          {onLogout && (
+            <button
+              type="button"
+              onClick={onLogout}
+              aria-label="Sign out"
+              className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface-elevated text-[#8e96a3] transition hover:border-border-strong hover:text-white"
+            >
+              <SignOutIcon size={18} />
+            </button>
+          )}
+        </div>
       </div>
     </header>
-  );
-}
-
-function SignOutIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-      <polyline points="16 17 21 12 16 7" />
-      <line x1="21" y1="12" x2="9" y2="12" />
-    </svg>
-  );
-}
-
-function GearIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l-.15-.09a2 2 0 0 0-.73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
-      <circle cx="12" cy="12" r="3" />
-    </svg>
   );
 }

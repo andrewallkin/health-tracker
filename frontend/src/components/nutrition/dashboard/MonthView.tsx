@@ -94,85 +94,147 @@ export function MonthView({
     <div className={PAGE_SHELL}>
       <DateNav
         label={formatMonthYear(year, month)}
-        sublabel="Monthly summary"
+        sublabel="Monthly nutrition"
         onPrev={() => onAnchorChange(addMonths(anchorDate, -1))}
         onNext={() => onAnchorChange(addMonths(anchorDate, 1))}
       />
 
       {loading ? (
-        <p className="py-8 text-center text-sm text-zinc-500">Loading month…</p>
+        <div className="whoop-card px-6 py-16 text-center">
+          <p className="whoop-eyebrow">Loading monthly telemetry…</p>
+        </div>
       ) : (
-        <>
-          <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <StatCard label="Days logged" value={String(summary.daysLogged)} />
-            <StatCard label="On target" value={String(summary.daysOnTarget)} />
-            <StatCard label="Avg kcal" value={String(summary.averages.calories)} />
-            <StatCard label="Total kcal" value={String(summary.totals.calories)} />
-          </div>
-
-          <EnergyBalanceCard balance={balance} mode="average" />
-
-          <div className="mb-2 grid grid-cols-7 gap-1">
-            {WEEKDAY_LABELS.map((label) => (
-              <div key={label} className="py-1 text-center text-xs font-medium text-zinc-500">
-                {label}
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+            <div className="whoop-card p-4 sm:p-5 lg:col-span-7">
+              <h2 className="whoop-eyebrow mb-3">Monthly Summary</h2>
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                <StatCard label="Days logged" value={String(summary.daysLogged)} />
+                <StatCard
+                  label="On target"
+                  value={String(summary.daysOnTarget)}
+                  accent="text-whoop-green"
+                />
+                <StatCard
+                  label="Avg kcal"
+                  value={summary.averages.calories.toLocaleString()}
+                  accent="text-whoop-teal"
+                />
+                <StatCard
+                  label="Total kcal"
+                  value={summary.totals.calories.toLocaleString()}
+                />
               </div>
-            ))}
+            </div>
+
+            <div className="lg:col-span-5">
+              <EnergyBalanceCard balance={balance} mode="average" />
+            </div>
           </div>
 
-          <div className="grid grid-cols-7 gap-1">
-            {summary.days.map((day) => {
-              const inMonth = isSameMonth(day.date, year, month);
-              const future = isFutureDate(day.date);
-              const today = isToday(day.date);
-              const heat = day.notTracked
-                ? "none"
-                : calorieHeatLevel(day.consumed.calories, goal.calories);
+          <div className="whoop-card p-4 sm:p-6">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="whoop-eyebrow">Daily Adherence Map</h2>
+              <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.12em] text-[#8e96a3]">
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-sm bg-whoop-green" /> Under
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-sm bg-whoop-yellow" /> Near
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-sm bg-whoop-red" /> Over
+                </span>
+              </div>
+            </div>
 
-              return (
-                <button
-                  key={day.date}
-                  type="button"
-                  disabled={!inMonth || future}
-                  onClick={() => onSelectDate(day.date)}
-                  className={[
-                    "flex aspect-square flex-col items-center justify-center rounded-xl text-sm transition",
-                    !inMonth && "invisible",
-                    inMonth && !future && "hover:bg-white/8",
-                    today && "ring-1 ring-amber-500/50",
-                    heat === "none" && inMonth && "text-zinc-600",
-                    heat === "under" && "bg-emerald-500/15 text-emerald-300",
-                    heat === "near" && "bg-amber-500/15 text-amber-300",
-                    heat === "over" && "bg-rose-500/15 text-rose-300",
-                    day.notTracked && inMonth && !future && "bg-zinc-800/40 text-zinc-500",
-                    future && "cursor-not-allowed opacity-40",
-                  ]
-                    .filter(Boolean)
-                    .join(" ")}
+            <div className="mb-2 grid grid-cols-7 gap-1.5 sm:gap-2">
+              {WEEKDAY_LABELS.map((label) => (
+                <div
+                  key={label}
+                  className="py-1 text-center text-[10px] font-bold uppercase tracking-[0.14em] text-[#6b7380]"
                 >
-                  <span className="font-medium">{parseDateKey(day.date).getDate()}</span>
-                  {day.notTracked && inMonth && !future ? (
-                    <span className="text-[9px] opacity-80">N/T</span>
-                  ) : (
-                    day.countsInAverages && (
-                      <span className="text-[10px] opacity-80">{day.consumed.calories}</span>
-                    )
-                  )}
-                </button>
-              );
-            })}
+                  {label}
+                </div>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
+              {summary.days.map((day) => {
+                const inMonth = isSameMonth(day.date, year, month);
+                const future = isFutureDate(day.date);
+                const today = isToday(day.date);
+                const heat = day.notTracked
+                  ? "none"
+                  : calorieHeatLevel(day.consumed.calories, goal.calories);
+
+                return (
+                  <button
+                    key={day.date}
+                    type="button"
+                    disabled={!inMonth || future}
+                    onClick={() => onSelectDate(day.date)}
+                    className={[
+                      "flex aspect-square flex-col items-center justify-center rounded-lg border text-sm transition sm:aspect-[4/3] lg:h-20 lg:aspect-auto",
+                      !inMonth && "invisible",
+                      inMonth && !future && "hover:border-border-strong hover:brightness-110",
+                      today && "ring-1 ring-whoop-teal",
+                      heat === "none" &&
+                        inMonth &&
+                        "border-white/[0.06] bg-surface-raised/60 text-[#6b7380]",
+                      heat === "under" &&
+                        "border-whoop-green/30 bg-whoop-green/10 text-whoop-green",
+                      heat === "near" &&
+                        "border-whoop-yellow/30 bg-whoop-yellow/10 text-whoop-yellow",
+                      heat === "over" &&
+                        "border-whoop-red/35 bg-whoop-red/10 text-[#ff4d67]",
+                      day.notTracked &&
+                        inMonth &&
+                        !future &&
+                        "border-border bg-[#191d24] text-[#6b7380]",
+                      future && "cursor-not-allowed opacity-55",
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
+                  >
+                    <span className="text-xs font-bold tabular-nums sm:text-sm">
+                      {parseDateKey(day.date).getDate()}
+                    </span>
+                    {day.notTracked && inMonth && !future ? (
+                      <span className="mt-0.5 text-[9px] font-bold uppercase tracking-wider opacity-80">
+                        N/T
+                      </span>
+                    ) : (
+                      day.countsInAverages && (
+                        <span className="mt-0.5 text-[10px] font-bold tabular-nums opacity-90 sm:text-xs">
+                          {day.consumed.calories}
+                        </span>
+                      )
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </>
+        </div>
       )}
     </div>
   );
 }
 
-function StatCard({ label, value }: { label: string; value: string }) {
+function StatCard({
+  label,
+  value,
+  accent = "text-white",
+}: {
+  label: string;
+  value: string;
+  accent?: string;
+}) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/4 p-3">
-      <p className="text-xs text-zinc-500">{label}</p>
-      <p className="mt-1 text-lg font-semibold text-zinc-100">{value}</p>
+    <div className="whoop-tile px-3 py-3">
+      <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-[#8e96a3]">{label}</p>
+      <p className={`whoop-metric mt-2 text-2xl font-bold leading-none ${accent}`}>{value}</p>
     </div>
   );
 }

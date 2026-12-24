@@ -8,6 +8,7 @@ import {
   isValidDailyGoal,
   type DailyGoalFieldValues,
 } from "../components/nutrition/shared/dailyGoalFieldUtils";
+import { WhoopBrandMark } from "../components/shared/Icons";
 import type { DailyGoal } from "../types/nutrition";
 import { DEFAULT_DAILY_GOAL, fetchGoals, updateGoals } from "../lib/api";
 import { getErrorMessage } from "../lib/errors";
@@ -71,27 +72,31 @@ export function OnboardingGoalsPage() {
   if (checkingExisting) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <p className="text-sm text-zinc-500">Loading…</p>
+        <p className="whoop-eyebrow">Loading…</p>
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
-      <div className="w-full max-w-sm">
+    <div className="flex min-h-screen items-center justify-center px-4 py-10">
+      <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 h-16 w-16 shrink-0 overflow-hidden rounded-3xl ring-1 ring-white/10">
-            <img src="/favicon.svg" alt="" className="h-full w-full" width={64} height={64} />
+          <div className="mb-5 flex justify-center">
+            <WhoopBrandMark />
           </div>
-          <h1 className="text-2xl font-bold text-white">Set your daily targets</h1>
-          <p className="mt-1 text-sm text-zinc-400">
-            These drive your progress ring, macro bars, and remaining budget.
+          <h1 className="text-2xl font-extrabold uppercase tracking-[0.12em] text-white">
+            Set Daily Targets
+          </h1>
+          <p className="mt-1.5 text-sm text-[#8e96a3]">
+            These drive your calorie gauge, macro bars, and remaining budget.
           </p>
         </div>
 
-        <div className="space-y-4 rounded-2xl border border-white/10 bg-surface-elevated p-6 shadow-lg">
+        <div className="whoop-card-hero space-y-4 p-6 sm:p-7">
           {error && (
-            <p className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{error}</p>
+            <p className="rounded-lg border border-whoop-red/35 bg-whoop-red/10 px-3.5 py-2.5 text-sm text-[#ff7085]">
+              {error}
+            </p>
           )}
 
           <DailyGoalFields values={goalFields} onChange={setGoalFields} />
@@ -100,7 +105,7 @@ export function OnboardingGoalsPage() {
             type="button"
             disabled={!isValid || saving}
             onClick={handleContinue}
-            className="w-full rounded-xl bg-calorie px-4 py-2.5 text-sm font-semibold text-surface transition hover:bg-amber-400 disabled:opacity-60"
+            className="whoop-btn-primary w-full py-3.5"
           >
             {saving ? "Saving…" : "Continue"}
           </button>
@@ -109,7 +114,7 @@ export function OnboardingGoalsPage() {
             type="button"
             disabled={saving}
             onClick={handleSkip}
-            className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-zinc-300 transition hover:bg-white/10 disabled:opacity-60"
+            className="whoop-btn-secondary w-full py-3"
           >
             Skip for now
           </button>

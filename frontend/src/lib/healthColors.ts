@@ -8,34 +8,41 @@ export interface BandStyle {
   badgeBg: string;
 }
 
+/**
+ * WHOOP Recovery & Performance Spectrum:
+ * - poor:   #FF0026 (Low / Red)
+ * - fair:   #FF6B2B (Sub-optimal / Amber-Red)
+ * - good:   #FFDE00 (Moderate / Yellow)
+ * - great:  #16EC06 (Peak / Recovery Green)
+ */
 export const BAND_STYLES: Record<TargetBand, BandStyle> = {
   poor: {
-    stroke: "#ef4444",
-    fill: "rgb(239 68 68 / 0.15)",
-    bg: "bg-red-500/75",
-    text: "text-red-400",
-    badgeBg: "bg-red-500/15 text-red-400",
+    stroke: "#ff0026",
+    fill: "rgb(255 0 38 / 0.14)",
+    bg: "bg-[#ff0026]/85",
+    text: "text-[#ff3352]",
+    badgeBg: "bg-[#ff0026]/15 text-[#ff3352]",
   },
   fair: {
-    stroke: "#f97316",
-    fill: "rgb(249 115 22 / 0.15)",
-    bg: "bg-orange-500/75",
-    text: "text-orange-400",
-    badgeBg: "bg-orange-500/15 text-orange-400",
+    stroke: "#ff8c00",
+    fill: "rgb(255 140 0 / 0.14)",
+    bg: "bg-[#ff8c00]/85",
+    text: "text-[#ffa333]",
+    badgeBg: "bg-[#ff8c00]/15 text-[#ffa333]",
   },
   good: {
-    stroke: "#eab308",
-    fill: "rgb(234 179 8 / 0.15)",
-    bg: "bg-yellow-500/80",
-    text: "text-yellow-400",
-    badgeBg: "bg-yellow-500/15 text-yellow-400",
+    stroke: "#ffde00",
+    fill: "rgb(255 222 0 / 0.14)",
+    bg: "bg-[#ffde00]/85",
+    text: "text-[#ffde00]",
+    badgeBg: "bg-[#ffde00]/15 text-[#ffde00]",
   },
   great: {
-    stroke: "#22c55e",
-    fill: "rgb(34 197 94 / 0.15)",
-    bg: "bg-emerald-500/80",
-    text: "text-emerald-400",
-    badgeBg: "bg-emerald-500/15 text-emerald-400",
+    stroke: "#16ec06",
+    fill: "rgb(22 236 6 / 0.14)",
+    bg: "bg-[#16ec06]/85",
+    text: "text-[#16ec06]",
+    badgeBg: "bg-[#16ec06]/15 text-[#16ec06]",
   },
 };
 

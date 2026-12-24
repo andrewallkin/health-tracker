@@ -3,6 +3,7 @@ import { useState } from "react";
 import { formatSevenDayAvgKg, formatWeightKg, type WeightChartDay } from "../../lib/checkIn";
 import { formatShortDate } from "../../lib/dates";
 import { seriesPath, sparseTickIndices } from "../../lib/weightChart";
+import { ScaleIcon } from "../shared/Icons";
 
 export type { WeightChartDay } from "../../lib/checkIn";
 
@@ -12,13 +13,13 @@ interface CheckInWeightChartProps {
   title?: string;
 }
 
-const WIDTH = 320;
-const HEIGHT = 148;
-const PAD_LEFT = 36;
-const PAD_RIGHT = 12;
-const PAD_TOP = 12;
-const PAD_BOTTOM_DEFAULT = 10;
-const PAD_BOTTOM_COMPACT = 22;
+const WIDTH = 420;
+const HEIGHT = 176;
+const PAD_LEFT = 40;
+const PAD_RIGHT = 14;
+const PAD_TOP = 14;
+const PAD_BOTTOM_DEFAULT = 12;
+const PAD_BOTTOM_COMPACT = 24;
 
 export function CheckInWeightChart({
   days,
@@ -82,41 +83,41 @@ export function CheckInWeightChart({
 
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <p className="flex items-center gap-1.5 text-sm font-medium text-zinc-300">
-          <span>⚖️</span> {title}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="whoop-eyebrow flex items-center gap-2 text-white">
+          <ScaleIcon size={14} className="text-whoop-teal" />
+          {title}
         </p>
-        <div className="flex items-center gap-3 text-[10px] font-medium uppercase tracking-wider text-zinc-500">
+        <div className="flex items-center gap-4 text-[10px] font-bold uppercase tracking-[0.12em] text-[#8e96a3]">
           <span className="flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-teal-400" />
+            <span className="h-2 w-2 rounded-full bg-whoop-teal" />
             Daily
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-0.5 w-3 rounded-full bg-sky-400" />
-            7-day avg
+            <span className="h-0.5 w-3.5 bg-whoop-blue" />
+            7-Day Avg
           </span>
         </div>
       </div>
 
       <div className="relative">
         {hovered && (
-          <div className="pointer-events-none absolute right-0 top-0 z-10 rounded-lg border border-white/10 bg-zinc-900/95 px-3 py-2 text-left shadow-lg">
-            <p className="text-[11px] font-semibold text-zinc-300">
+          <div className="pointer-events-none absolute right-0 top-0 z-10 rounded-lg border border-border-strong bg-[#0b0e12]/95 px-3 py-2 text-left shadow-xl">
+            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8e96a3]">
               {formatShortDate(hovered.date)}
             </p>
-            <p className="mt-1 text-[11px] tabular-nums text-teal-300">
+            <p className="mt-1 text-xs font-bold tabular-nums text-whoop-teal">
               Daily {hovered.weight !== null ? `${formatWeightKg(hovered.weight)} kg` : "—"}
             </p>
-            <p className="text-[11px] tabular-nums text-sky-300">
-              7-day avg{" "}
-              {hovered.avg ? `${formatSevenDayAvgKg(hovered.avg.averageKg)} kg` : "—"}
+            <p className="text-xs font-bold tabular-nums text-whoop-blue">
+              7d Avg {hovered.avg ? `${formatSevenDayAvgKg(hovered.avg.averageKg)} kg` : "—"}
             </p>
           </div>
         )}
 
         <svg
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-          className="h-40 w-full"
+          className="h-48 w-full sm:h-56"
           role="img"
           aria-label={`${title} weight and 7-day average`}
           onPointerMove={(event) => {
@@ -139,11 +140,12 @@ export function CheckInWeightChart({
                 strokeWidth="1"
               />
               <text
-                x={PAD_LEFT - 6}
+                x={PAD_LEFT - 8}
                 y={yOf(tick) + 3}
                 textAnchor="end"
-                fill="#71717a"
-                fontSize="9"
+                fill="#6b7380"
+                fontSize="10"
+                fontWeight="600"
               >
                 {formatSevenDayAvgKg(tick)}
               </text>
@@ -156,7 +158,7 @@ export function CheckInWeightChart({
               x2={xOf(hoverIndex)}
               y1={PAD_TOP}
               y2={HEIGHT - padBottom}
-              stroke="rgba(255,255,255,0.18)"
+              stroke="rgba(255,255,255,0.22)"
               strokeWidth="1"
             />
           )}
@@ -165,7 +167,7 @@ export function CheckInWeightChart({
             <path
               d={avgPath}
               fill="none"
-              stroke="#38bdf8"
+              stroke="#0093e7"
               strokeWidth="2"
               strokeLinejoin="round"
               strokeLinecap="round"
@@ -176,8 +178,8 @@ export function CheckInWeightChart({
             <path
               d={weightPath}
               fill="none"
-              stroke="#2dd4bf"
-              strokeWidth="2.25"
+              stroke="#00f19f"
+              strokeWidth="2.5"
               strokeLinejoin="round"
               strokeLinecap="round"
             />
@@ -190,7 +192,7 @@ export function CheckInWeightChart({
                 cx={xOf(index)}
                 cy={yOf(day.avg.averageKg)}
                 r={hoverIndex === index ? 3.5 : 2.5}
-                fill="#38bdf8"
+                fill="#0093e7"
               />
             ) : null,
           )}
@@ -200,9 +202,9 @@ export function CheckInWeightChart({
                 key={`${day.date}-weight`}
                 cx={xOf(index)}
                 cy={yOf(day.weight)}
-                r={hoverIndex === index ? 5 : 4}
-                fill="#2dd4bf"
-                stroke="#181b24"
+                r={hoverIndex === index ? 5.5 : 4}
+                fill="#00f19f"
+                stroke="#111418"
                 strokeWidth="1.5"
               />
             ) : null,
@@ -213,10 +215,11 @@ export function CheckInWeightChart({
               <text
                 key={days[index].date}
                 x={xOf(index)}
-                y={HEIGHT - 4}
+                y={HEIGHT - 5}
                 textAnchor="middle"
-                fill="#71717a"
-                fontSize="9"
+                fill="#6b7380"
+                fontSize="10"
+                fontWeight="600"
               >
                 {formatShortDate(days[index].date)}
               </text>
@@ -225,16 +228,18 @@ export function CheckInWeightChart({
       </div>
 
       {!compact && (
-        <div className="mt-1 grid grid-cols-7 gap-1">
+        <div className="mt-2 grid grid-cols-7 gap-1 border-t border-border pt-2">
           {days.map((day) => (
             <button
               key={day.date}
               type="button"
               onClick={() => onSelectDate(day.date)}
-              className="rounded-lg px-0.5 py-1.5 text-center transition hover:bg-white/5"
+              className="rounded-md px-0.5 py-1.5 text-center transition hover:bg-surface-raised"
             >
-              <p className="text-[10px] font-semibold uppercase text-zinc-500">{day.weekday}</p>
-              <p className="mt-0.5 text-[11px] font-medium text-zinc-200">
+              <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#6b7380]">
+                {day.weekday}
+              </p>
+              <p className="mt-0.5 text-xs font-bold tabular-nums text-white">
                 {day.weight !== null ? formatWeightKg(day.weight) : "—"}
               </p>
             </button>

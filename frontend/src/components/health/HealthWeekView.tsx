@@ -1,9 +1,18 @@
+import type { ReactNode } from "react";
 import { aggregateHealthWeek } from "../../lib/healthAggregates";
 import { formatHoursAsHm, formatMinutesAsHm } from "../../lib/formatDuration";
 import { bandFromRatio, bandFromSleepScore, BAND_STYLES } from "../../lib/healthColors";
 import { useHealthWeek } from "../../hooks/useHealthData";
 import { addWeeks, formatWeekRange, getWeekRange } from "../../lib/dates";
 import { PAGE_SHELL } from "../../lib/layout";
+import {
+  ActivityPulseIcon,
+  FlameIcon,
+  FootstepsIcon,
+  HeartIcon,
+  MoonIcon,
+  WaveformIcon,
+} from "../shared/Icons";
 import { DateNav } from "../layout/DateNav";
 import { HealthWeekBarChart } from "./HealthWeekBarChart";
 import { ProgressRing } from "./ProgressRing";
@@ -33,161 +42,166 @@ export function HealthWeekView({
     <div className={PAGE_SHELL}>
       <DateNav
         label={formatWeekRange(start, end)}
-        sublabel="Weekly health summary"
+        sublabel="Weekly biometrics"
         onPrev={() => onAnchorChange(addWeeks(anchorDate, -1))}
         onNext={() => onAnchorChange(addWeeks(anchorDate, 1))}
       />
 
       {errors.length > 0 && (
-        <p className="mb-3 text-xs text-amber-400/90">
+        <p className="mb-4 rounded-lg border border-whoop-yellow/30 bg-whoop-yellow/10 px-4 py-2.5 text-xs font-medium text-whoop-yellow">
           {errors.map((entry) => entry.message).join(" · ")}
         </p>
       )}
 
       {loading ? (
-        <div className="rounded-2xl border border-dashed border-white/10 px-4 py-16 text-center">
-          <p className="text-sm text-zinc-500">Loading health…</p>
-        </div>
+        <EmptyBanner message="Loading weekly biometrics…" />
       ) : garminDisconnected ? (
-        <div className="rounded-2xl border border-dashed border-white/10 px-4 py-16 text-center">
-          <p className="text-sm text-zinc-500">Connect Garmin in Settings</p>
-        </div>
+        <EmptyBanner message="Connect Garmin in Settings" />
       ) : loadError ? (
-        <div className="rounded-2xl border border-dashed border-white/10 px-4 py-16 text-center">
-          <p className="text-sm text-zinc-500">{loadError}</p>
-        </div>
+        <EmptyBanner message={loadError} />
       ) : (
-        <>
-      <div className="mb-3 grid grid-cols-2 gap-3">
-        <StepsAvgCard
-          steps={summary.avgSteps}
-          stepGoal={stepGoal}
-          daysAtGoal={summary.stepGoalDays}
-        />
-        <SleepAvgCard sleepHours={summary.avgSleepHours} sleepScore={summary.avgSleepScore} />
-      </div>
-
-      <div className="mb-3 rounded-2xl border border-white/10 bg-surface-elevated/70 p-4">
-        <div className="flex items-center gap-2">
-          <span className="text-base">🔥</span>
-          <p className="text-[10px] font-bold uppercase tracking-wider text-blue-400">
-            Avg calories burned
-          </p>
-        </div>
-        <p className="mt-3 text-3xl font-bold tracking-tight text-white">
-          {summary.avgTotalCalories > 0 ? summary.avgTotalCalories.toLocaleString() : "—"}
-          {summary.avgTotalCalories > 0 && (
-            <span className="ml-1.5 text-base font-normal text-zinc-500">kcal</span>
-          )}
-        </p>
-        <div className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-white/10">
-          <div
-            className="h-full bg-blue-500 transition-all duration-500"
-            style={{ width: `${restingPct}%` }}
-            title="Resting"
-          />
-          <div
-            className="h-full bg-rose-500 transition-all duration-500"
-            style={{ width: `${activePct}%` }}
-            title="Active"
-          />
-        </div>
-        <div className="mt-3 grid grid-cols-2 gap-3">
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-blue-500" />
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-blue-400">
-                Resting
-              </p>
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <StepsAvgCard
+              steps={summary.avgSteps}
+              stepGoal={stepGoal}
+              daysAtGoal={summary.stepGoalDays}
+            />
+            <SleepAvgCard
+              sleepHours={summary.avgSleepHours}
+              sleepScore={summary.avgSleepScore}
+            />
+            <div className="whoop-card-hero flex h-full flex-col justify-between p-5 sm:col-span-2 lg:col-span-1">
+              <div className="flex items-center gap-2">
+                <FlameIcon size={15} className="text-whoop-blue" />
+                <p className="whoop-eyebrow text-whoop-blue">Avg Energy Burn</p>
+              </div>
+              <div className="my-5">
+                <p className="whoop-metric text-5xl font-extrabold leading-none text-white">
+                  {summary.avgTotalCalories > 0
+                    ? summary.avgTotalCalories.toLocaleString()
+                    : "—"}
+                  {summary.avgTotalCalories > 0 && (
+                    <span className="ml-2 font-sans text-sm font-bold uppercase tracking-[0.12em] text-[#8e96a3]">
+                      kcal
+                    </span>
+                  )}
+                </p>
+                <div className="mt-5 flex h-2.5 overflow-hidden rounded-sm bg-[#1f242c]">
+                  <div
+                    className="h-full bg-whoop-blue transition-all duration-500"
+                    style={{ width: `${restingPct}%` }}
+                  />
+                  <div
+                    className="h-full bg-whoop-teal transition-all duration-500"
+                    style={{ width: `${activePct}%` }}
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3 border-t border-border pt-4">
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-whoop-blue" />
+                    <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-[#8e96a3]">
+                      Resting
+                    </p>
+                  </div>
+                  <p className="whoop-metric mt-1.5 text-2xl font-bold leading-none text-white">
+                    {summary.avgBmrCalories > 0 ? summary.avgBmrCalories.toLocaleString() : "—"}
+                  </p>
+                </div>
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-whoop-teal" />
+                    <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-[#8e96a3]">
+                      Active
+                    </p>
+                  </div>
+                  <p className="whoop-metric mt-1.5 text-2xl font-bold leading-none text-white">
+                    {summary.avgActiveCalories > 0
+                      ? summary.avgActiveCalories.toLocaleString()
+                      : "—"}
+                  </p>
+                </div>
+              </div>
             </div>
-            <p className="mt-1 text-lg font-bold text-white">
-              {summary.avgBmrCalories > 0 ? summary.avgBmrCalories.toLocaleString() : "—"}
-              {summary.avgBmrCalories > 0 && (
-                <span className="ml-1 text-xs font-normal text-zinc-500">kcal</span>
-              )}
-            </p>
           </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-rose-500" />
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-rose-400">
-                Active
-              </p>
-            </div>
-            <p className="mt-1 text-lg font-bold text-white">
-              {summary.avgActiveCalories > 0 ? summary.avgActiveCalories.toLocaleString() : "—"}
-              {summary.avgActiveCalories > 0 && (
-                <span className="ml-1 text-xs font-normal text-zinc-500">kcal</span>
-              )}
-            </p>
+
+          <div className="whoop-card grid grid-cols-1 gap-3 p-4 sm:grid-cols-3 sm:p-5">
+            <MiniStat
+              icon={<HeartIcon size={15} />}
+              label="Avg Resting HR"
+              value={summary.avgRestingHr !== null ? String(summary.avgRestingHr) : "—"}
+              unit={summary.avgRestingHr !== null ? "bpm" : undefined}
+              accent="text-[#ff4d67]"
+            />
+            <MiniStat
+              icon={<WaveformIcon size={15} />}
+              label="Avg HRV"
+              value={summary.avgHrv !== null ? String(summary.avgHrv) : "—"}
+              unit={summary.avgHrv !== null ? "ms" : undefined}
+              accent="text-whoop-teal"
+            />
+            <MiniStat
+              icon={<ActivityPulseIcon size={15} />}
+              label="Workouts"
+              value={
+                summary.totalActivities > 0
+                  ? `${summary.totalActivities} · ${formatMinutesAsHm(summary.totalWorkoutMin)}`
+                  : "—"
+              }
+              accent="text-whoop-blue"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <HealthWeekBarChart
+              title="Steps"
+              icon={<FootstepsIcon size={14} className="text-whoop-teal" />}
+              hint={`Goal ${stepGoal.toLocaleString()}`}
+              days={summary.days}
+              getValue={(d) => d.steps}
+              getTarget={(d) => d.stepGoal}
+              maxValue={stepGoal * 1.2}
+              goalLine={stepGoal}
+              formatBarLabel={(v) => `${(v / 1000).toFixed(1)}k`}
+              onSelectDate={onSelectDate}
+            />
+
+            <HealthWeekBarChart
+              title="Sleep"
+              icon={<MoonIcon size={14} className="text-whoop-sleep" />}
+              hint="Duration & score"
+              days={summary.days}
+              getValue={(d) => d.sleepHours}
+              sleepDurationWithScorePip
+              maxValue={Math.max(maxSleepHours * 1.1, 1)}
+              formatBarLabel={(v) => formatHoursAsHm(v)}
+              onSelectDate={onSelectDate}
+            />
+
+            <HealthWeekBarChart
+              title="Calories"
+              icon={<FlameIcon size={14} className="text-whoop-blue" />}
+              hint="Resting + active"
+              days={summary.days}
+              getValue={(d) => d.totalCalories}
+              stackedCalories
+              maxValue={maxTotalCalories * 1.05}
+              formatBarLabel={(v) => `${Math.round(v / 100) / 10}k`}
+              onSelectDate={onSelectDate}
+            />
           </div>
         </div>
-      </div>
-
-      <div className="mb-5 grid grid-cols-3 gap-3 rounded-2xl border border-white/10 bg-surface-elevated/70 p-4">
-        <MiniStat
-          emoji="💓"
-          label="Avg resting HR"
-          value={summary.avgRestingHr !== null ? String(summary.avgRestingHr) : "—"}
-          unit={summary.avgRestingHr !== null ? "bpm" : undefined}
-          accent="text-rose-400"
-        />
-        <MiniStat
-          emoji="📊"
-          label="Avg HRV"
-          value={summary.avgHrv !== null ? String(summary.avgHrv) : "—"}
-          unit={summary.avgHrv !== null ? "ms" : undefined}
-          accent="text-emerald-400"
-        />
-        <MiniStat
-          emoji="🏃"
-          label="Workouts"
-          value={
-            summary.totalActivities > 0
-              ? `${summary.totalActivities} · ${formatMinutesAsHm(summary.totalWorkoutMin)}`
-              : "—"
-          }
-          accent="text-zinc-300"
-        />
-      </div>
-
-      <HealthWeekBarChart
-        title="Steps"
-        emoji="👟"
-        hint={`Goal ${stepGoal.toLocaleString()}`}
-        days={summary.days}
-        getValue={(d) => d.steps}
-        getTarget={(d) => d.stepGoal}
-        maxValue={stepGoal * 1.2}
-        goalLine={stepGoal}
-        formatBarLabel={(v) => `${(v / 1000).toFixed(1)}k`}
-        onSelectDate={onSelectDate}
-      />
-
-      <HealthWeekBarChart
-        title="Sleep"
-        emoji="😴"
-        days={summary.days}
-        getValue={(d) => d.sleepHours}
-        sleepDurationWithScorePip
-        maxValue={Math.max(maxSleepHours * 1.1, 1)}
-        formatBarLabel={(v) => formatHoursAsHm(v)}
-        onSelectDate={onSelectDate}
-      />
-
-      <HealthWeekBarChart
-        title="Calories"
-        emoji="🔥"
-        hint="Resting + active"
-        days={summary.days}
-        getValue={(d) => d.totalCalories}
-        stackedCalories
-        maxValue={maxTotalCalories * 1.05}
-        formatBarLabel={(v) => `${Math.round(v / 100) / 10}k`}
-        onSelectDate={onSelectDate}
-      />
-        </>
       )}
+    </div>
+  );
+}
+
+function EmptyBanner({ message }: { message: string }) {
+  return (
+    <div className="whoop-card border-dashed px-6 py-16 text-center">
+      <p className="whoop-eyebrow">{message}</p>
     </div>
   );
 }
@@ -205,28 +219,38 @@ function StepsAvgCard({
   const progress = stepGoal > 0 ? Math.min(steps / stepGoal, 1) : 0;
 
   return (
-    <div className="flex h-full flex-col rounded-2xl border border-white/10 bg-surface-elevated/70 p-4">
-      <div className="flex items-center justify-start gap-2 self-start">
-        <span className="text-base">👟</span>
-        <p className="text-[10px] font-bold uppercase tracking-wider text-sky-400">Steps</p>
+    <div className="whoop-card-hero flex h-full flex-col justify-between p-5">
+      <div className="flex items-center gap-2">
+        <FootstepsIcon size={15} className="text-whoop-teal" />
+        <p className="whoop-eyebrow">Avg Steps</p>
       </div>
-      <div className="mt-3 flex flex-1 flex-col items-center justify-center">
+      <div className="my-4 flex flex-1 flex-col items-center justify-center">
         {steps > 0 ? (
-          <ProgressRing progress={progress} stroke={band.stroke} size={96} strokeWidth={8}>
-            <p className="text-center text-lg font-bold leading-tight text-white">
-              {steps.toLocaleString()}
-            </p>
+          <ProgressRing progress={progress} stroke={band.stroke} size={128} strokeWidth={10}>
+            <div className="text-center">
+              <p className="whoop-metric text-3xl font-extrabold leading-none text-white">
+                {steps.toLocaleString()}
+              </p>
+              <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#8e96a3]">
+                Daily Avg
+              </p>
+            </div>
           </ProgressRing>
         ) : (
-          <div className="flex h-24 w-24 items-center justify-center rounded-full bg-white/5">
-            <span className="text-zinc-500">—</span>
+          <div className="flex h-32 w-32 items-center justify-center rounded-full border border-border bg-surface-raised">
+            <span className="text-[#58606e]">—</span>
           </div>
         )}
-        <p className="mt-2 text-xs text-zinc-500">
+      </div>
+      <div className="flex items-center justify-between border-t border-border pt-3 text-xs">
+        <span className="text-[10px] font-bold uppercase tracking-[0.13em] text-[#6b7380]">
+          Goal Hit
+        </span>
+        <span className="font-bold tabular-nums text-[#b4bcc8]">
           {daysAtGoal > 0
-            ? `${daysAtGoal} day${daysAtGoal === 1 ? "" : "s"} at goal`
+            ? `${daysAtGoal} day${daysAtGoal === 1 ? "" : "s"}`
             : `Goal ${stepGoal.toLocaleString()}`}
-        </p>
+        </span>
       </div>
     </div>
   );
@@ -241,60 +265,73 @@ function SleepAvgCard({
 }) {
   const scoreProgress = sleepScore !== null ? Math.min(sleepScore / 100, 1) : 0;
   const scoreStroke =
-    sleepScore !== null ? BAND_STYLES[bandFromSleepScore(sleepScore)].stroke : "#818cf8";
+    sleepScore !== null ? BAND_STYLES[bandFromSleepScore(sleepScore)].stroke : "#7ba1bb";
 
   return (
-    <div className="flex h-full flex-col rounded-2xl border border-white/10 bg-surface-elevated/70 p-4">
-      <div className="flex items-center justify-start gap-2 self-start">
-        <span className="text-base">😴</span>
-        <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-400">Sleep</p>
+    <div className="whoop-card-hero flex h-full flex-col justify-between p-5">
+      <div className="flex items-center gap-2">
+        <MoonIcon size={15} className="text-whoop-sleep" />
+        <p className="whoop-eyebrow text-whoop-sleep">Avg Sleep</p>
       </div>
-
-      <div className="mt-2 flex flex-1 flex-col items-center justify-center">
+      <div className="my-4 flex flex-1 flex-col items-center justify-center">
         {sleepScore !== null ? (
-          <ProgressRing progress={scoreProgress} stroke={scoreStroke} size={96} strokeWidth={8}>
+          <ProgressRing progress={scoreProgress} stroke={scoreStroke} size={128} strokeWidth={10}>
             <div className="text-center">
-              <p className="text-2xl font-bold leading-none text-white">{sleepScore}</p>
-              <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-300/80">
-                Score
+              <p className="whoop-metric text-4xl font-extrabold leading-none text-white">
+                {sleepScore}
+                <span className="text-lg font-bold text-[#8e96a3]">%</span>
+              </p>
+              <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#8e96a3]">
+                Avg Score
               </p>
             </div>
           </ProgressRing>
         ) : (
-          <div className="flex h-24 w-24 items-center justify-center rounded-full bg-white/5">
-            <span className="text-zinc-500">—</span>
+          <div className="flex h-32 w-32 items-center justify-center rounded-full border border-border bg-surface-raised">
+            <span className="text-[#58606e]">—</span>
           </div>
         )}
-        <p className="mt-3 text-2xl font-bold tracking-tight text-white">
+      </div>
+      <div className="flex items-center justify-between border-t border-border pt-3">
+        <span className="text-[10px] font-bold uppercase tracking-[0.13em] text-[#6b7380]">
+          Avg Duration
+        </span>
+        <span className="whoop-metric text-xl font-bold leading-none text-white">
           {sleepHours > 0 ? formatHoursAsHm(sleepHours) : "—"}
-        </p>
+        </span>
       </div>
     </div>
   );
 }
 
 function MiniStat({
-  emoji,
+  icon,
   label,
   value,
   unit,
   accent,
 }: {
-  emoji: string;
+  icon: ReactNode;
   label: string;
   value: string;
   unit?: string;
   accent: string;
 }) {
   return (
-    <div>
-      <div className="flex items-center gap-1.5">
-        <span className="text-sm">{emoji}</span>
-        <p className={`text-[10px] font-bold uppercase tracking-wider ${accent}`}>{label}</p>
+    <div className="whoop-tile px-4 py-3.5">
+      <div className="flex items-center gap-2">
+        <span className={accent}>{icon}</span>
+        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#8e96a3]">
+          {label}
+        </p>
       </div>
-      <p className="mt-1 text-lg font-bold text-white">
+      <p className="whoop-metric mt-2 text-3xl font-bold leading-none text-white">
         {value}
-        {unit && <span className="ml-1 text-xs font-normal text-zinc-500">{unit}</span>}
+        {unit && (
+          <span className="ml-1 font-sans text-xs font-semibold uppercase tracking-[0.1em] text-[#6b7380]">
+            {unit}
+          </span>
+        )}
       </p>
     </div>
   );

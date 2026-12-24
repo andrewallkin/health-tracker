@@ -44,7 +44,7 @@ export function EnergyInputFields({
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-xs font-medium text-zinc-500">{label}</span>
+      <span className="whoop-eyebrow mb-2 block">{label}</span>
       {children}
     </label>
   );

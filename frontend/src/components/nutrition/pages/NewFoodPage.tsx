@@ -80,12 +80,12 @@ export function NewFoodPage({ initialFood, onBack, onSave, onDelete }: NewFoodPa
       subtitle="Save to library and log anytime"
       onBack={onBack}
       footer={
-        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 flex justify-center bg-gradient-to-t from-surface via-surface/90 to-transparent px-4 pb-6 pt-10">
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 flex justify-center bg-gradient-to-t from-surface via-surface/95 to-transparent px-4 pb-6 pt-10">
           <button
             type="button"
             disabled={!isValid || isSaving || isDeleting}
             onClick={handleSave}
-            className="pointer-events-auto w-full max-w-[448px] rounded-full bg-amber-500 py-3.5 text-sm font-semibold text-zinc-900 shadow-lg shadow-black/30 transition hover:bg-amber-400 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+            className="whoop-btn-primary pointer-events-auto w-full max-w-[712px] py-3.5 shadow-xl shadow-black/70"
           >
             {isSaving ? "Saving…" : isEditing ? "Save changes" : "Save food"}
           </button>
@@ -94,71 +94,75 @@ export function NewFoodPage({ initialFood, onBack, onSave, onDelete }: NewFoodPa
     >
       <div className="space-y-5 pb-28">
         {error && (
-          <p className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-300">
+          <p className="rounded-lg border border-whoop-red/35 bg-whoop-red/10 px-4 py-3 text-sm text-[#ff7085]">
             {error}
           </p>
         )}
 
-        <Field label="Name">
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Greek yogurt"
-            className={inputClass}
-          />
-        </Field>
+        <div className="whoop-card space-y-4 p-5">
+          <Field label="Name">
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Greek yogurt"
+              className="whoop-input"
+            />
+          </Field>
 
-        <Field label="Description (optional)">
-          <textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Per 100g · or one medium apple…"
-            rows={2}
-            className={`${inputClass} resize-none`}
-          />
-        </Field>
+          <Field label="Description (optional)">
+            <textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Per 100g · or one medium apple…"
+              rows={2}
+              className="whoop-input resize-none"
+            />
+          </Field>
+        </div>
 
-        <MealPhotoPicker imageUrl={imageUrl} onChange={setImageUrl} />
+        <div className="whoop-card p-5">
+          <MealPhotoPicker imageUrl={imageUrl} onChange={setImageUrl} />
+        </div>
 
-        <section>
-          <h2 className="mb-3 text-sm font-medium text-zinc-400">Nutrition per portion</h2>
-          <div className="grid grid-cols-2 gap-3">
+        <section className="whoop-card p-5">
+          <h2 className="whoop-eyebrow mb-3">Nutrition per portion</h2>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <EnergyInputFields
               kilojoules={kilojoules}
               calories={calories}
               onKilojoulesChange={onKilojoulesChange}
               onCaloriesChange={onCaloriesChange}
-              inputClass={inputClass}
+              inputClass="whoop-input"
             />
             <Field label="Protein (g)">
-              <DecimalInput value={protein} onChange={setProtein} placeholder="0" className={inputClass} />
+              <DecimalInput value={protein} onChange={setProtein} placeholder="0" className="whoop-input" />
             </Field>
             <Field label="Carbs (g)">
-              <DecimalInput value={carbs} onChange={setCarbs} placeholder="0" className={inputClass} />
+              <DecimalInput value={carbs} onChange={setCarbs} placeholder="0" className="whoop-input" />
             </Field>
             <Field label="Fat (g)">
-              <DecimalInput value={fat} onChange={setFat} placeholder="0" className={inputClass} />
+              <DecimalInput value={fat} onChange={setFat} placeholder="0" className="whoop-input" />
             </Field>
           </div>
         </section>
 
         {isValid && (
-          <section className="rounded-2xl border border-white/10 bg-white/4 p-4">
-            <h2 className="mb-3 text-sm font-medium text-zinc-400">Preview</h2>
+          <section className="whoop-card p-5">
+            <h2 className="whoop-eyebrow mb-3">Preview</h2>
             <MacroChips macros={payload} size="md" />
           </section>
         )}
 
         {!isEditing && (
-          <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-white/10 bg-white/4 px-4 py-3">
+          <label className="whoop-card flex cursor-pointer items-center gap-3 px-4 py-3.5">
             <input
               type="checkbox"
               checked={logToDay}
               onChange={(e) => setLogToDay(e.target.checked)}
-              className="h-4 w-4 rounded border-white/20 bg-white/5 accent-amber-500"
+              className="h-4 w-4 rounded border-border-strong bg-surface-raised accent-whoop-teal"
             />
-            <span className="text-sm text-zinc-300">Log to today after saving</span>
+            <span className="text-sm font-medium text-[#d5dae2]">Log to today after saving</span>
           </label>
         )}
 
@@ -168,7 +172,7 @@ export function NewFoodPage({ initialFood, onBack, onSave, onDelete }: NewFoodPa
               type="button"
               disabled={isDeleting}
               onClick={requestDelete}
-              className="rounded-xl border border-rose-500/20 bg-rose-500/5 px-4 py-2 text-sm font-medium text-rose-400 transition hover:bg-rose-500/10 hover:text-rose-300 disabled:opacity-50"
+              className="whoop-btn-danger px-5 py-2.5"
             >
               {isDeleting ? "Deleting…" : "Delete saved food"}
             </button>
@@ -179,13 +183,10 @@ export function NewFoodPage({ initialFood, onBack, onSave, onDelete }: NewFoodPa
   );
 }
 
-const inputClass =
-  "w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-base text-zinc-100 placeholder:text-zinc-600 outline-none focus:border-white/20 focus:bg-white/8";
-
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-xs font-medium text-zinc-500">{label}</span>
+      <span className="whoop-eyebrow mb-2 block">{label}</span>
       {children}
     </label>
   );

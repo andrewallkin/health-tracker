@@ -6,16 +6,32 @@ interface EnergyBalanceCardProps {
   mode: "day" | "average";
 }
 
-function netTone(net: number): { valueClass: string; label: string } {
-  if (net < 0) return { valueClass: "text-emerald-400", label: "deficit" };
-  if (net > 0) return { valueClass: "text-rose-400", label: "surplus" };
-  return { valueClass: "text-zinc-200", label: "even" };
+function netTone(net: number): { valueClass: string; badgeClass: string; label: string } {
+  if (net < 0) {
+    return {
+      valueClass: "text-whoop-teal",
+      badgeClass: "bg-whoop-teal/15 text-whoop-teal",
+      label: "Deficit",
+    };
+  }
+  if (net > 0) {
+    return {
+      valueClass: "text-[#ff4d67]",
+      badgeClass: "bg-whoop-red/15 text-[#ff4d67]",
+      label: "Surplus",
+    };
+  }
+  return {
+    valueClass: "text-white",
+    badgeClass: "bg-white/10 text-[#b4bcc8]",
+    label: "Balanced",
+  };
 }
 
 function unavailableMessage(reason: "disconnected" | "error" | "missing"): string {
   if (reason === "disconnected") return "Connect Garmin in Settings to see burn";
   if (reason === "error") return "Could not load burn data";
-  return "Burn unavailable";
+  return "Burn data unavailable";
 }
 
 export function EnergyBalanceCard({ balance, mode }: EnergyBalanceCardProps) {
@@ -26,43 +42,54 @@ export function EnergyBalanceCard({ balance, mode }: EnergyBalanceCardProps) {
   return (
     <section
       aria-label="Energy balance"
-      className="mb-5 rounded-2xl border border-white/10 bg-surface-elevated/80 p-4"
+      className="whoop-card flex flex-col justify-between p-4 sm:p-5"
     >
-      <h2 className="mb-3 text-sm font-medium text-zinc-400">Energy balance</h2>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <h2 className="whoop-eyebrow">Energy Balance</h2>
+          {balance.status === "ready" &&
+            mode === "average" &&
+            balance.daysUsed != null &&
+            balance.daysUsed > 0 && (
+              <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#6b7380]">
+                · {balance.daysUsed}d
+              </span>
+            )}
+        </div>
+        {balance.status === "ready" && (
+          <span
+            className={`rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] ${netTone(balance.net).badgeClass}`}
+          >
+            {netTone(balance.net).label}
+          </span>
+        )}
+      </div>
 
       {balance.status === "loading" && (
-        <div className="grid grid-cols-3 gap-2" aria-busy="true">
+        <div className="grid grid-cols-3 gap-2.5" aria-busy="true">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-16 animate-pulse rounded-xl bg-white/6" />
+            <div key={i} className="h-20 animate-pulse rounded-lg bg-surface-raised" />
           ))}
         </div>
       )}
 
       {balance.status === "unavailable" && (
-        <p className="py-3 text-center text-sm text-zinc-500">
+        <p className="py-4 text-center text-xs font-medium uppercase tracking-[0.08em] text-[#6b7380]">
           {unavailableMessage(balance.reason)}
         </p>
       )}
 
       {balance.status === "ready" && (
-        <>
-          <div className="grid grid-cols-3 gap-2">
-            <Metric label={eatenLabel} value={balance.eaten} valueClass="text-amber-400" />
-            <Metric label={burnedLabel} value={balance.burned} valueClass="text-zinc-100" />
-            <Metric
-              label={netLabel}
-              value={balance.net}
-              valueClass={netTone(balance.net).valueClass}
-              hint={netTone(balance.net).label}
-              emphasize
-            />
-          </div>
-          {mode === "average" && balance.daysUsed != null && balance.daysUsed > 0 && (
-            <p className="mt-3 text-center text-xs text-zinc-500">
-              Based on {balance.daysUsed} day{balance.daysUsed === 1 ? "" : "s"}
-            </p>
-          )}
-        </>
+        <div className="grid grid-cols-3 gap-2.5">
+          <Metric label={eatenLabel} value={balance.eaten} valueClass="text-white" />
+          <Metric label={burnedLabel} value={balance.burned} valueClass="text-whoop-blue" />
+          <Metric
+            label={netLabel}
+            value={balance.net}
+            valueClass={netTone(balance.net).valueClass}
+            emphasize
+          />
+        </div>
       )}
     </section>
   );
@@ -72,34 +99,31 @@ function Metric({
   label,
   value,
   valueClass,
-  hint,
   emphasize,
 }: {
   label: string;
   value: number;
   valueClass: string;
-  hint?: string;
   emphasize?: boolean;
 }) {
-  const display = emphasize && value > 0 ? `+${value}` : String(value);
+  const display = emphasize && value > 0 ? `+${value.toLocaleString()}` : value.toLocaleString();
   return (
     <div
-      className={`flex flex-col items-center rounded-xl border px-2 py-3 ${
-        emphasize ? "border-white/15 bg-white/6" : "border-white/8 bg-white/3"
+      className={`flex flex-col justify-between rounded-lg border px-3 py-3 ${
+        emphasize
+          ? "border-border-strong bg-[#1a2028]"
+          : "border-white/[0.06] bg-surface-raised"
       }`}
     >
-      <span className="mb-2 text-[10px] font-bold uppercase tracking-widest text-zinc-500">
+      <span className="text-[10px] font-bold uppercase tracking-[0.13em] text-[#8e96a3]">
         {label}
       </span>
-      <span className={`text-lg font-bold tabular-nums leading-none ${valueClass}`}>
+      <span className={`whoop-metric mt-2 text-2xl font-bold leading-none ${valueClass}`}>
         {display}
       </span>
-      <span className="mt-1 text-[10px] font-medium text-zinc-500">kcal</span>
-      {hint && (
-        <span className={`mt-1 text-[10px] font-semibold uppercase tracking-wide ${valueClass}`}>
-          {hint}
-        </span>
-      )}
+      <span className="mt-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#58606e]">
+        kcal
+      </span>
     </div>
   );
 }
